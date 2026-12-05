@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<base href="/">
+<title>タビソナ｜旅のペルソナ診断</title>
+<meta name="description" content="20問で、あなたの韓国旅を16タイプに診断。トレンド狩り？ローカル開拓？友だちとの相性もわかる。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="タビソナ">
+<meta property="og:title" content="タビソナ｜旅のペルソナ診断">
+<meta property="og:description" content="20問で、あなたの韓国旅を16タイプに診断。トレンド狩り？ローカル開拓？友だちとの相性もわかる。">
+<meta property="og:url" content="https://tabisona.vercel.app/">
+<meta property="og:image" content="https://tabisona.vercel.app/og/default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="タビソナ｜旅のペルソナ診断">
+<meta name="twitter:description" content="20問で、あなたの韓国旅を16タイプに診断。トレンド狩り？ローカル開拓？友だちとの相性もわかる。">
+<meta name="twitter:image" content="https://tabisona.vercel.app/og/default.png">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+</head>
+<body>
+<style>
+/* Layout: one centered phone-width column. The user's 16 type cards are the art; each type wears its card's chip color. */
+:root{
+  --bg:#F4F2EE; --surface:#FFFFFF; --ink:#16181D; --muted:#5D6270; --faint:#8E93A0; --line:#E4E1DA; --chip:#EDEAE3;
+  --accent:#E6186C; --accent-soft:#FDE3EE; --on-accent:#FFFFFF;
+  --x:#000000; --x-ink:#FFFFFF; --line-green:#06C755;
+  --f-display:'Dela Gothic One','Zen Kaku Gothic New',system-ui,sans-serif;
+  --f-body:'Zen Kaku Gothic New','Noto Sans KR','Hiragino Sans',system-ui,-apple-system,sans-serif;
+  --shadow:0 10px 30px rgba(22,24,29,.08);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111216; --surface:#1B1D23; --ink:#EEEDEA; --muted:#A7AAB3; --faint:#767A86; --line:#2B2E36; --chip:#24262D;
+  --accent:#FF4A90; --accent-soft:#3A1627; --on-accent:#FFFFFF; --x:#FFFFFF; --x-ink:#000000;
+  --shadow:0 10px 30px rgba(0,0,0,.4); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111216; --surface:#1B1D23; --ink:#EEEDEA; --muted:#A7AAB3; --faint:#767A86; --line:#2B2E36; --chip:#24262D;
+  --accent:#FF4A90; --accent-soft:#3A1627; --on-accent:#FFFFFF; --x:#FFFFFF; --x-ink:#000000;
+  --shadow:0 10px 30px rgba(0,0,0,.4); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
+h1,h2,h3,p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.display{font-family:var(--f-display);font-weight:400;letter-spacing:.01em;line-height:1.3;text-wrap:balance}
+.app{max-width:440px;margin:0 auto;min-height:100vh;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 40px;display:flex;flex-direction:column;gap:18px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;color:var(--muted)}
+.bar b{font-family:var(--f-display);font-weight:400;font-size:22px;line-height:1.1;letter-spacing:-.01em;color:var(--ink)}
+.bar b em{font-style:normal;color:var(--accent)}
+.lang{font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--chip)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:12px 22px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:16.5px;width:100%;transition:transform .12s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.muted{color:var(--muted)} .small{font-size:13px}
+
+/* type card: character art (text removed) + HTML caption */
+.tc{display:flex;flex-direction:column;padding:0;border-radius:16px;overflow:hidden;background:#FFFFFF;color:#16181D;text-align:left;box-shadow:0 4px 14px rgba(22,24,29,.10)}
+.tc img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:62% 50%}
+.tc .cap{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:8px 10px 11px}
+.tc .cd{font-family:var(--f-display);font-size:11px;letter-spacing:.06em;line-height:1;color:#FFFFFF;background:var(--c);padding:4px 8px;border-radius:999px}
+.tc .nm{font-weight:700;font-size:13px;line-height:1.35}
+button.tc{cursor:pointer;transition:transform .12s}
+button.tc:active{transform:scale(.97)}
+.tc.me{outline:3px solid var(--accent);outline-offset:2px}
+.stk{display:block;background:#FFFFFF;border-radius:22px;padding:6px;box-shadow:0 10px 26px rgba(0,0,0,.2)}
+.stk img{display:block;width:100%;height:auto;border-radius:16px}
+
+/* landing */
+.land{display:flex;flex-direction:column;gap:22px;padding-top:10px}
+.land .kicker{align-self:flex-start;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.logo{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding-top:4px}
+.brand{display:flex;flex-direction:column;line-height:1.02;letter-spacing:-.01em;margin-top:4px}
+.brand .b1{font-size:clamp(64px,20vw,96px);color:var(--ink);white-space:nowrap}
+.brand .b1 em{font-style:normal;color:var(--accent)}
+.brand .b2row{display:flex;align-items:center;gap:12px;margin-top:8px}
+.brand .b2{font-size:clamp(21px,6.2vw,28px);color:var(--ink)}
+.etym{margin:12px 0 0;font-size:14px;line-height:1.6;color:var(--muted)}
+.etym b{color:var(--ink);font-weight:700}
+.etym span{display:block}
+.badge{flex:none;width:72px;height:72px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;letter-spacing:.12em;transform:rotate(12deg);box-shadow:var(--shadow)}
+.badge b{font-family:var(--f-display);font-weight:400;font-size:26px;letter-spacing:0;line-height:1}
+.logo .sub{font-size:17px;font-weight:700}
+.marq{display:flex;flex-direction:column;gap:10px;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-block:4px 10px;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.lane{display:flex;gap:10px;width:max-content;animation:slide 70s linear infinite}
+.lane.rev{animation-direction:reverse}
+.lane .tc{width:142px;flex:none}
+@keyframes slide{to{transform:translateX(-50%)}}
+.meta{display:flex;justify-content:center;gap:14px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.meta span{display:inline-flex;gap:5px;align-items:center}
+.meta i{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block}
+
+/* profile */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow)}
+.card h2{font-size:21px}
+.grp{display:flex;flex-direction:column;gap:8px}
+.grp b{font-size:14px}
+.opts3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opts3 button{padding:12px 4px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:14px}
+.opts3 button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+
+/* question */
+.prog{display:flex;flex-direction:column;gap:8px}
+
+.prog .row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.track{height:8px;border-radius:4px;background:var(--chip);overflow:hidden}
+.track i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .3s ease}
+.scene{align-self:flex-start;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+.prog{position:sticky;top:0;z-index:5;background:var(--bg);margin-inline:-4px;padding:10px 4px 10px}
+.prog b{color:var(--ink)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.steps i{display:block;height:8px;border-radius:4px;background:var(--chip);overflow:hidden}
+.steps i b{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .3s ease}
+.qlist{display:flex;flex-direction:column;gap:14px}
+.qc{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px 14px 14px;display:flex;flex-direction:column;gap:10px;scroll-margin:90px;transition:opacity .2s}
+.qc .qh{display:flex;align-items:center;gap:8px}
+.qc .qn{font-family:var(--f-display);font-size:13px;color:var(--accent)}
+.qc .qs{font-size:11.5px;font-weight:700;color:var(--muted);padding:3px 9px;border-radius:999px;background:var(--chip)}
+.qc .qq{font-size:17.5px;font-weight:700;line-height:1.55;text-wrap:pretty}
+.qc .choices{gap:8px}
+.qc .choice{padding:12px 13px;border-radius:16px;font-size:15px;grid-template-columns:30px 1fr;gap:10px}
+.qc .choice .k{width:30px;height:30px;font-size:12px}
+.qc.done{border-color:transparent;box-shadow:none}
+.qc.done .choice:not(.picked){opacity:.55}
+#qnext small{font-size:12px;opacity:.85;margin-left:4px}
+.choices{display:flex;flex-direction:column;gap:12px}
+.choice{display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:center;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:18px 16px;font-size:16.5px;font-weight:700;line-height:1.45;transition:border-color .15s,transform .1s}
+.choice:hover{border-color:var(--accent)}
+.choice:active{transform:scale(.985)}
+.choice .k{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--chip);font-family:var(--f-display);font-size:14px}
+.choice.picked{border-color:var(--accent);background:var(--accent-soft)}
+.choice.picked .k{background:var(--accent);color:var(--on-accent)}
+.back{align-self:flex-start;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+.loading{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+.loading .stk{width:min(70%,260px);animation:flip 1.2s ease-in-out infinite}
+@keyframes flip{50%{transform:translateY(-6px) rotate(-2deg)}}
+
+/* result */
+.rcard{border-radius:28px;background:var(--tc);color:#FFFFFF;padding:24px 18px 22px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.rcard::before{content:"";position:absolute;inset:auto -30% -55% -30%;height:70%;background:rgba(255,255,255,.12);border-radius:50%}
+.rcard > *{position:relative}
+.rcard .lbl{font-size:12px;font-weight:700;letter-spacing:.06em;opacity:.9}
+.rcard .stk{width:min(80%,300px);margin:6px 0 4px;transform:rotate(-2.5deg)}
+.rcard .stk.pop{animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:rotate(-14deg) scale(.4);opacity:0}to{transform:rotate(-2.5deg) scale(1);opacity:1}}
+.rcard .cd{font-family:var(--f-display);font-size:14px;letter-spacing:.08em;padding:4px 12px;border-radius:999px;background:#FFFFFF;color:var(--tc)}
+.rcard h1{font-size:30px}
+.idrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+.idrow .fm{font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.22);white-space:nowrap}
+.rcard .catch{font-size:14.5px;opacity:.95;max-width:30ch}
+.codes{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:2px}
+.codes span{font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.22)}
+.codes b{font-weight:700;font-size:12.5px}
+.sec{display:flex;flex-direction:column;gap:10px}
+.sec h3{font-size:16px;display:flex;align-items:center;gap:8px}
+.sec h3::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--tc)}
+.desc{font-size:15.5px;line-height:1.85}
+.aru{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.aru li{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-weight:500}
+.aru li::before{content:"✓";color:var(--tc);font-weight:700}
+.axes{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+.ax{display:grid;grid-template-columns:84px 1fr 84px;gap:10px;align-items:center;font-size:12.5px;font-weight:700}
+.ax span:last-child{text-align:right}
+.ax .off{color:var(--faint);font-weight:500}
+.axb{height:10px;border-radius:5px;background:var(--chip);position:relative;overflow:hidden}
+.axb i{position:absolute;top:0;bottom:0;background:var(--tc);border-radius:5px}
+.match{display:flex;flex-direction:column;gap:12px}
+.mc{display:grid;grid-template-columns:38% 1fr;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px}
+.mc small{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.mc .pc{font-family:var(--f-display);font-size:22px;color:var(--tc);line-height:1.2}
+.mc p{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:2px}
+.friend{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:2px solid var(--tc);border-radius:20px;padding:16px;text-align:left}
+.friend .head{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.friend .pair{display:flex}
+.friend .pair span{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:13px;color:#FFFFFF;background:var(--c);border:3px solid var(--surface)}
+.friend .pair span+span{margin-left:-14px}
+.friend .pct{font-family:var(--f-display);font-size:28px;color:var(--tc);line-height:1.1}
+.why{display:grid;grid-template-columns:1fr;gap:8px;font-size:13px}
+.why div{background:var(--chip);border-radius:12px;padding:9px 11px;line-height:1.55}
+.why b{display:block;font-size:11.5px;margin-bottom:2px}
+.spots{display:flex;flex-direction:column;gap:10px}
+.spot{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:13px 14px}
+.spot b{display:block;font-size:15px}
+.spot span{display:block;font-size:12.5px;color:var(--muted);line-height:1.5}
+.spot a{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:12.5px;font-weight:700;padding:8px 12px;border-radius:999px;background:var(--chip);text-decoration:none}
+.spot a svg{width:14px;height:14px}
+.share{display:flex;margin-block:6px;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px}
+.share h3{font-size:17px;display:block}
+.share h3::before{display:none}
+.sbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;font-weight:700;font-size:14.5px;text-decoration:none}
+.sbtn.x{background:var(--x);color:var(--x-ink)}
+.sbtn.line{background:var(--line-green);color:#FFFFFF}
+.sbtn.copy,.sbtn.img{background:var(--chip);color:var(--ink)}
+.sbtn svg{width:18px;height:18px}
+.shareimg{display:flex;flex-direction:column;gap:8px;align-items:center}
+.shareimg img{width:100%;max-width:300px;border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.hint{font-size:12px;color:var(--faint);text-align:center}
+.fams{display:flex;flex-direction:column;gap:16px}
+.famh{display:grid;grid-template-columns:auto auto 1fr;align-items:baseline;gap:4px 8px;margin-bottom:8px}
+.famh b{font-size:15px;color:var(--c)}
+.famh span{font-family:var(--f-display);font-size:11px;letter-spacing:.06em;color:#FFFFFF;background:var(--c);padding:2px 7px;border-radius:999px;align-self:center}
+.famh small{grid-column:1/-1;font-size:12.5px;color:var(--muted)}
+.grid16{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grid16 .tc{border-radius:12px}
+.grid16 .tc .cap{padding:5px 6px 7px;gap:3px}
+.grid16 .tc .cd{font-size:9px;padding:3px 6px}
+.grid16 .tc .nm{font-size:10.5px}
+.peek{display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;padding-top:6px}
+.peek .rcard{width:100%}
+.peek .desc{text-align:left}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13.5px;font-weight:700;padding:10px 16px;border-radius:12px;z-index:30;max-width:90vw;text-align:center}
+
+/* preview bar (team only, via #preview) */
+.pvbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;margin-inline:-6px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:12.5px}
+.pvbar b{font-size:12px;letter-spacing:.04em;margin-right:2px}
+.pvbar select{flex:1 1 140px;min-width:0;font:inherit;font-size:13px;padding:5px 6px;border-radius:8px;border:0;background:var(--bg);color:var(--ink)}
+.pvbar button{font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:8px;background:var(--accent);color:var(--on-accent)}
+
+/* ad slot */
+.ad{position:relative;display:block;margin-block:4px}
+.adlbl{position:absolute;top:8px;left:8px;z-index:1;font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#FFFFFF;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:999px}
+.adbox{display:block;border-radius:18px;overflow:hidden;aspect-ratio:2/1;max-width:100%;background:var(--chip);text-decoration:none;color:var(--muted)}
+.adbox img{display:block;width:100%;height:100%;object-fit:cover}
+.adph{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px dashed var(--line);border-radius:18px;text-align:center}
+.adph b{font-size:15px;color:var(--ink)}
+.adph span{font-size:13px;font-variant-numeric:tabular-nums}
+.adph small{font-size:12px}
+
+/* deep analysis */
+.ana{display:flex;flex-direction:column;gap:12px}
+.hook{font-size:16.5px;font-weight:700;line-height:1.85;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--tc);border-radius:6px 18px 18px 6px;padding:16px 16px 16px 15px}
+.blk{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.blk h4{margin:0;display:flex;align-items:baseline;gap:9px;font-size:15.5px}
+.blk h4 i{font-style:normal;font-family:var(--f-display);font-size:12px;color:var(--tc);letter-spacing:.04em}
+.blk p{font-size:15px;line-height:1.9}
+.blk p+p{padding-top:10px;border-top:1px dashed var(--line)}
+.pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.pts li{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start}
+.pts li::before{content:attr(data-n);display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--tc);color:#FFFFFF;font-size:11.5px;font-weight:700;margin-top:2px}
+.pts.warn li::before{background:var(--chip);color:var(--ink)}
+.pts b{display:block;font-size:14.5px;line-height:1.5}
+.pts span{display:block;font-size:14px;color:var(--muted);line-height:1.7}
+.ax .pct{font-variant-numeric:tabular-nums;color:var(--tc);font-size:13px}
+
+/* line breaking: KO breaks only between words; JA only at <wbr> phrase boundaries (see phraseWrap). Short last lines are avoided where supported. */
+html[lang="ko"] #app,html[lang="ja"] #app{word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+#app p,#app li,#app .choice span,#app .pts span,#app .why div,#app .spot span,#app .mc p,#app .catch,#app .hint{text-wrap:pretty}
+#app .tc .nm,#app .rcard h1{text-wrap:balance}
+#app .code,#app .cd,#app .kicker,#app .qs,#app .lang,#app .sbtn,#app .codes span{white-space:nowrap}
+
+/* internal panel */
+.internal{margin-top:6px;border:1.5px dashed var(--line);border-radius:16px;padding:12px 14px;font-size:12.5px;color:var(--muted)}
+.internal summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.internal ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.internal pre{margin:8px 0 0;max-height:220px;overflow:auto;font-size:11px;background:var(--chip);border-radius:10px;padding:10px;white-space:pre-wrap;word-break:break-all}
+.foot{font-size:11.5px;color:var(--faint);text-align:center;line-height:1.6}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="app" id="app"></div>
+
+<script>
+/* ===== 16 types: code = [T/L][A/C][P/F][Y/S] ===== */
+const TYPES={
+ TAPY:{color:'#7D54BD',name:{ja:'遠征勢',ko:'원정 덕질 끝판왕'},
+  catch:{ja:'ライブのためなら、韓国は「近所」。',ko:'공연을 위해서라면 한국은 ‘동네’.'},
+  desc:{ja:'コンサートは全公演、ファンサイン会は応募できる回に全部応募。会場までのルートと終演後のカフェまで、分単位で組んでから飛行機に乗ります。泣く準備も、ペンライトの電池も完璧。',ko:'콘서트는 전 회차, 팬싸는 응모 가능한 건 전부. 공연장 가는 길부터 끝나고 갈 카페까지 분 단위로 짜 두고 비행기에 탑니다. 울 준비도, 응원봉 배터리도 완벽.'},
+  traits:{ja:['ペンライトは予備も持参','ホテルは会場から徒歩圏が第１条件','帰りの飛行機で、もう次の遠征を検索'],ko:['응원봉은 예비까지 챙긴다','숙소는 공연장 도보권이 절대 조건','귀국 비행기에서 벌써 다음 원정 검색']}},
+ TAPS:{color:'#7D54BD',name:{ja:'弾丸渡韓マスター',ko:'번개 원정 고수'},
+  catch:{ja:'1泊2日で、ぜんぶ回る。',ko:'1박 2일로 전부 돈다.'},
+  desc:{ja:'LCCのセールは通知オン、深夜便も平気。浮いたお金はすべてトレカとチケットへ。計算機アプリで予算を管理しながら、推しの前では誰よりも輝きます。',ko:'LCC 특가는 알림 ON, 심야편도 거뜬. 아낀 돈은 전부 포카와 티켓으로. 계산기 앱으로 예산을 관리하면서도 최애 앞에선 누구보다 빛납니다.'},
+  traits:{ja:['LCCの深夜便が定番','ごはんはコンビニ、推し活費は死守','トレカ交換で友だちが増える'],ko:['LCC 심야편이 국룰','밥은 편의점, 덕질비는 사수','포카 교환으로 친구가 늘어난다']}},
+ TAFY:{color:'#7D54BD',name:{ja:'限定品ジャンキー',ko:'한정판 중독자'},
+  catch:{ja:'「限定」の二文字で、足が勝手に走り出す。',ko:'‘한정’ 두 글자에 발이 먼저 뛴다.'},
+  desc:{ja:'計画はないけど嗅覚はある。SNSで新しいポップアップを見つけたら、その日の予定は白紙に。両手いっぱいのショッパーと、整理券をくわえて走る姿がトレードマークです。',ko:'계획은 없어도 촉은 있다. SNS에서 새 팝업을 보면 그날 일정은 백지로. 양손 가득한 쇼핑백과 번호표를 문 채 달리는 모습이 트레이드마크.'},
+  traits:{ja:['「日本未上陸」に弱い','整理券の番号で一喜一憂','スーツケースは帰りに1個増える'],ko:['‘일본 미입점’에 약하다','번호표 숫자에 일희일비','캐리어는 귀국할 때 하나 늘어난다']}},
+ TAFS:{color:'#7D54BD',name:{ja:'タダ活の鬼',ko:'무료템 귀신'},
+  catch:{ja:'タダでもらえるなら、どこへでも行く。',ko:'공짜라면 어디든 간다.'},
+  desc:{ja:'ポップアップのスタンプラリー、フォローでもらえるトートバッグ、オープン記念の配布。情報を見つけたら即移動。帰国するころには、エコバッグだけで5枚増えています。',ko:'팝업 스탬프 투어, 팔로우하면 주는 에코백, 오픈 기념 증정. 정보를 보면 바로 이동. 귀국할 즈음엔 에코백만 다섯 개가 늘어 있어요.'},
+  traits:{ja:['「フォローでプレゼント」は秒でフォロー','トートバッグが旅の戦利品','試供品だけで1週間スキンケアできる'],ko:['‘팔로우 시 증정’엔 0.1초 팔로우','에코백이 여행 전리품','샘플만으로 일주일 스킨케어 가능']}},
+ TCPY:{color:'#DB2E6B',name:{ja:'垢抜け課金勢',ko:'외모 업글 과금러'},
+  catch:{ja:'帰国の日、いちばん盛れた私になる。',ko:'귀국하는 날, 가장 예쁜 나로.'},
+  desc:{ja:'ヘッドスパ、パーソナルカラー、ヘアサロン、韓国式プロフィール写真。予約は渡韓前にフルコースで完成済み。シートマスクのまま次の予約へ移動しても、本人は気にしません。',ko:'헤드스파, 퍼스널컬러, 헤어살롱, 프로필 사진. 예약은 출국 전에 풀코스로 완성. 시트마스크 붙인 채 다음 예약으로 이동해도 본인은 신경 안 써요.'},
+  traits:{ja:['旅の予定表が、ほぼ美容サロンの予約で埋まってる','ブルベ・イエベで会話が成立する','帰国日の自撮りが過去最高'],ko:['예약표가 거의 뷰티 차트','쿨톤·웜톤으로 대화가 된다','귀국 날 셀카가 역대 최고']}},
+ TCPS:{color:'#DB2E6B',name:{ja:'プチプラ成分オタク',ko:'가성비 성분 덕후'},
+  catch:{ja:'垢抜けは、値段より研究量。',ko:'예뻐지는 건 가격보다 연구량.'},
+  desc:{ja:'成分表を虫めがねで読み比べ、口コミは比較表で管理。お手頃価格で「デパコス級」を見つけた瞬間がいちばん幸せ。友だちからの「おすすめ教えて」が止まりません。',ko:'성분표를 돋보기로 비교하고 리뷰는 비교표로 관리. 착한 가격에 ‘백화점급’을 찾은 순간이 가장 행복. 친구들의 ‘추천 좀’ 연락이 끊이지 않아요.'},
+  traits:{ja:['ダイソーのコスメ棚で1時間','成分名をすらすら言える','買う前に必ず比較表を作る'],ko:['다이소 코스메 코너에서 한 시간','성분명을 줄줄 외운다','사기 전에 꼭 비교표를 만든다']}},
+ TCFY:{color:'#DB2E6B',name:{ja:'コスメ爆買い王',ko:'코스메 싹쓸이왕'},
+  catch:{ja:'スーツケースは、閉まらなくなってからが本番。',ko:'캐리어는 안 닫히고부터가 진짜.'},
+  desc:{ja:'予定はなくてもカゴはいっぱい。テスターで手の甲がグラデーションになり、免税手続きもお手のもの。最終日はスーツケースの上に座って、全体重で閉めます。',ko:'일정은 없어도 장바구니는 가득. 테스터로 손등이 그러데이션이 되고, 택스리펀도 능숙. 마지막 날엔 캐리어 위에 앉아 온몸으로 닫습니다.'},
+  traits:{ja:['手の甲がいつもテスターでカラフル','免税カウンターの常連','スーツケースは半分空けて出発'],ko:['손등이 늘 테스터로 알록달록','택스리펀 카운터 단골','캐리어는 반쯤 비워서 출발']}},
+ TCFS:{color:'#DB2E6B',name:{ja:'1+1探偵',ko:'1+1 탐정'},
+  catch:{ja:'「1+1」の文字は、どこにあっても見逃さない。',ko:'‘1+1’ 글자는 어디 있든 놓치지 않는다.'},
+  desc:{ja:'目的の店は決めていないのに、なぜかセール会場にたどり着く。おまけの量で商品を選び、気づけば同じ化粧水が4本。それでも本人は「1本あたり半額だった」と満足げです。',ko:'목적지는 안 정했는데 어쩐지 세일장에 도착. 증정품 양으로 상품을 고르고, 정신 차리면 같은 토너가 4병. 그래도 본인은 ‘한 병당 반값’이라며 뿌듯.'},
+  traits:{ja:['セールの日程は把握済み','おまけが本体より大きい','同じ化粧水のストックが3本以上'],ko:['세일 일정은 이미 파악','증정품이 본품보다 크다','같은 토너 재고가 3병 이상']}},
+ LAPY:{color:'#D14602',name:{ja:'食い倒れ隊長',ko:'먹부림 대장'},
+  catch:{ja:'走るのは、次の一皿のため。',ko:'달리는 건 다음 한 접시를 위해.'},
+  desc:{ja:'人気店のリストを片手に、漢江沿いを走って次の店へ。カロリーは走って返すのがポリシー。一日五食でも計画どおり。焼き串を片手に、今日も幸せそうに走っています。',ko:'맛집 리스트를 들고 한강을 달리며 다음 가게로. 칼로리는 뛰어서 갚는 게 원칙. 하루 다섯 끼도 계획대로. 꼬치 한 손에 오늘도 행복하게 달립니다.'},
+  traits:{ja:['予約の取りにくい店ほど燃える','1日五食はふつう','ランニングアプリの地図がグルメマップ'],ko:['예약 어려운 가게일수록 불탄다','하루 다섯 끼는 기본','러닝 앱 지도가 곧 맛집 지도']}},
+ LAPS:{color:'#D14602',name:{ja:'市場メシの達人',ko:'시장 먹방 공략러'},
+  catch:{ja:'朝の市場が、いちばんのごちそう。',ko:'아침 시장이 최고의 진수성찬.'},
+  desc:{ja:'朝いちばんに市場へ走り、キンパをバトンのように握って次の屋台へ。おかずは袋で量り売り。市場のおばちゃんに顔を覚えられたら、この旅は大成功です。',ko:'아침 일찍 시장으로 달려가 김밥을 바통처럼 쥐고 다음 노점으로. 반찬은 봉지에 담아 무게로. 시장 이모님이 얼굴을 기억해 주면 이번 여행은 대성공.'},
+  traits:{ja:['市場のマップが頭に入っている','現金は小銭までしっかり準備','おばちゃんに「また来たの？」と言われる'],ko:['시장 지도가 머릿속에','현금은 동전까지 준비','이모님한테 ‘또 왔어?’ 소리 듣는다']}},
+ LAFY:{color:'#D14602',name:{ja:'ポチャはしご番長',ko:'포차 2차 반장'},
+  catch:{ja:'一軒目は予定、二軒目からは運命。',ko:'1차는 계획, 2차부터는 운명.'},
+  desc:{ja:'夕方になると、オレンジ色のテントに吸い寄せられます。隣のテーブルの常連さんと乾杯したら、もう友だち。ガイドブックに載っていない店を見つけて、人に教えるのが楽しみです。',ko:'해 질 녘이면 주황색 포장마차에 빨려 들어갑니다. 옆 테이블 단골과 건배하면 이미 친구. 가이드북에 없는 가게를 찾아 남에게 알려 주는 게 낙.'},
+  traits:{ja:['「創業〇〇年」の看板に弱い','乾杯の韓国語だけは完璧','翌朝のヘジャンクッまでが旅程'],ko:['‘○○년 전통’ 간판에 약하다','건배사 한국어만은 완벽','다음 날 해장국까지가 일정']}},
+ LAFS:{color:'#D14602',name:{ja:'路地裏さすらい人',ko:'골목 방랑자'},
+  catch:{ja:'ポケットの小銭で、路地裏は全部たのしい。',ko:'주머니 속 동전만으로 골목은 전부 즐겁다.'},
+  desc:{ja:'地図アプリを閉じて、気になる路地へふらり。ホットクを片手に歩いていたら、いつのまにか猫がついてきています。お金をかけずに、ソウルの「ふだん」をいちばん知っている人。',ko:'지도 앱을 끄고 끌리는 골목으로 훌쩍. 호떡 한 손에 걷다 보면 어느새 고양이가 따라와요. 돈 안 들이고 서울의 ‘평소’를 가장 잘 아는 사람.'},
+  traits:{ja:['路地裏の猫と仲良くなる','カメラロールは看板コレクション','迷子もコンテンツにする'],ko:['골목 고양이와 친해진다','사진첩은 간판 컬렉션','길 잃는 것도 콘텐츠로 만든다']}},
+ LCPY:{color:'#2B8627',name:{ja:'ととのい貴族',ko:'힐링 귀족'},
+  catch:{ja:'旅の目的は、ととのうこと。',ko:'여행의 목적은 리셋.'},
+  desc:{ja:'ホテルスパ、韓方トリートメント、ヘッドスパ。予定表には「何もしない時間」がしっかり組み込まれています。バスローブ姿で、シッケをシャンパングラスで飲むのがこのタイプの正装。',ko:'호텔 스파, 한방 트리트먼트, 헤드스파. 일정표엔 ‘아무것도 안 하는 시간’이 확실히 들어가 있어요. 가운 차림으로 샴페인 잔에 식혜를 마시는 게 이 유형의 정장.'},
+  traits:{ja:['スパの予約が観光より先','ホテルはバスタブ付きが絶対','帰国後、肌のツヤでバレる'],ko:['스파 예약이 관광보다 먼저','호텔은 욕조 필수','귀국하면 피부 광채로 들킨다']}},
+ LCPS:{color:'#2B8627',name:{ja:'チムジルバンの主',ko:'찜질방 터줏대감'},
+  catch:{ja:'観光地より、あったかい床。',ko:'관광지보다 뜨끈한 바닥.'},
+  desc:{ja:'羊巻きタオルをかぶって、熱い床の上で大の字。ゆで卵とシッケは計画どおり、午後のお昼寝も計画どおり。安い・あったかい・眠れるの三拍子で、気づけば半日が過ぎています。',ko:'양머리 수건을 쓰고 뜨끈한 바닥에 큰 대자로. 맥반석 계란과 식혜도, 오후 낮잠도 계획대로. 싸고·따뜻하고·잘 수 있는 삼박자에 어느새 반나절.'},
+  traits:{ja:['羊巻きタオルが似合いすぎる','ゆで卵はおでこで割る','チムジルバンの館内着がいちばん落ち着く'],ko:['양머리가 너무 잘 어울린다','계란은 이마로 깬다','찜질복이 제일 편하다']}},
+ LCFY:{color:'#2B8627',name:{ja:'チキン召喚士',ko:'치킨 소환사'},
+  catch:{ja:'ソウル観光、ホテルの床で完結。',ko:'서울 관광, 숙소 바닥에서 완결.'},
+  desc:{ja:'韓国のデリバリーの速さに感動して以来、夜はホテルでパーティー。チキンを待つ時間がいちばんワクワクします。気分で頼みすぎて、床が見えなくなるのもいつものこと。',ko:'한국 배달 속도에 감동한 이후, 밤엔 숙소에서 파티. 치킨 기다리는 시간이 제일 설레요. 기분 따라 시키다 보면 바닥이 안 보이는 것도 늘 있는 일.'},
+  traits:{ja:['配達アプリの使い方を友だちに教える係','チキンは2つの味が楽しめる「ハーフ\u2060＆\u2060ハーフ」一択','観光写真より食べ物の写真が多い'],ko:['배달 앱 사용법 알려 주는 담당','치킨은 반반 무조건','관광 사진보다 음식 사진이 많다']}},
+ LCFS:{color:'#2B8627',name:{ja:'漢江ラーメン族',ko:'한강 라면족'},
+  catch:{ja:'ラーメン片手に、漢江の特等席で夕焼けを。',ko:'컵라면 하나면 노을은 명당.'},
+  desc:{ja:'予定は天気と気分で決めます。漢江のコンビニでラーメンを作り、レジ袋をシート代わりに夕焼けを待つ。バナナ牛乳を添えたら、もう何もいらない。お金をかけない幸せの天才です。',ko:'일정은 날씨와 기분이 정해요. 한강 편의점에서 라면을 끓여 비닐봉지를 돗자리 삼아 노을을 기다린다. 바나나우유 하나 곁들이면 더 바랄 게 없는, 돈 안 드는 행복의 천재.'},
+  traits:{ja:['漢江ラーメンの作り方を知っている','バナナ牛乳は1日1本','夕焼けの時間だけは死守'],ko:['한강 라면 끓이는 법을 안다','바나나우유는 하루 한 개','노을 시간만은 사수']}}
+};
+const ORDER=Object.keys(TYPES);
+/* 4 families = first two letters; chips and result cards use the family color. */
+const FAMS=[{code:'TA',color:'#7D54BD',name:{ja:'トレンド狩り族',ko:'트렌드 사냥족'},line:{ja:'いま話題のものを、足で取りにいく',ko:'지금 핫한 걸 발로 뛰어 손에 넣는다'}},
+ {code:'TC',color:'#DB2E6B',name:{ja:'自分磨き族',ko:'셀프 업글족'},line:{ja:'旅で、自分をアップデートする',ko:'여행으로 나를 업데이트한다'}},
+ {code:'LA',color:'#D14602',name:{ja:'ローカル開拓族',ko:'로컬 개척족'},line:{ja:'現場の味と路地を、歩いて開拓する',ko:'현지의 맛과 골목을 걸어서 개척한다'}},
+ {code:'LC',color:'#2B8627',name:{ja:'現場まったり族',ko:'현지 힐링족'},line:{ja:'現場の日常に、ゆるっと溶けこむ',ko:'현지의 일상에 느긋하게 녹아든다'}}];
+const famOf=k=>FAMS.find(f=>k.startsWith(f.code));
+const AXES=[
+ {a:'T',b:'L',wa:'TREND',wb:'LOCAL',la:{ja:'トレンド',ko:'트렌드'},lb:{ja:'ローカル',ko:'로컬'}},
+ {a:'A',b:'C',wa:'ACTIVE',wb:'CHILL',la:{ja:'アクティブ',ko:'액티브'},lb:{ja:'まったり',ko:'느긋'}},
+ {a:'P',b:'F',wa:'PLAN',wb:'FLOW',la:{ja:'計画派',ko:'계획파'},lb:{ja:'気まぐれ派',ko:'즉흥파'}},
+ {a:'Y',b:'S',wa:'YOLO',wb:'SMART',la:{ja:'ご褒美派',ko:'플렉스'},lb:{ja:'節約派',ko:'알뜰'}}
+];
+/* 20 questions, 5 per axis (odd → never a tie), ordered along a trip timeline.
+   Each axis covers 5 different facets so no single habit decides the type; both options are written to sound equally appealing.
+   ax: 0=T/L 1=A/C 2=P/F 3=Y/S; option a = first letter. */
+const QS=[
+ {ax:2,scene:{ja:'旅行が決まった日',ko:'여행이 정해진 날'},q:{ja:'まず最初にすることは何ですか？',ko:'제일 먼저 하는 일은?'},
+  a:{ja:'カレンダーを開いて、日ごとの予定を組みはじめる',ko:'캘린더를 열고 날짜별 일정을 짜기 시작한다'},
+  b:{ja:'航空券だけ取って、あとは近くなってから考える',ko:'항공권만 잡고 나머진 가까워지면 생각한다'}},
+ {ax:0,scene:{ja:'出発の3週間前',ko:'출발 3주 전'},q:{ja:'旅の情報、いちばん信じるのは？',ko:'여행 정보, 가장 믿는 건?'},
+  a:{ja:'今週バズってるショート動画と、最新の口コミ',ko:'이번 주 화제인 숏폼과 최신 리뷰'},
+  b:{ja:'現地に住む人のブログと、何年も評価が変わらないお店',ko:'현지인 블로그와 몇 년째 평이 한결같은 가게'}},
+ {ax:3,scene:{ja:'出発の2週間前',ko:'출발 2주 전'},q:{ja:'泊まるならどっち？',ko:'묵는다면 어느 쪽?'},
+  a:{ja:'1泊2万円のホテル。旅の満足度は泊まる宿で決まる',ko:'1박 20만 원 호텔. 여행 만족도는 숙소가 좌우한다'},
+  b:{ja:'1泊7千円のきれいなゲストハウス。浮いた分は他で使う',ko:'1박 7만 원 깔끔한 게스트하우스. 아낀 돈은 다른 데 쓴다'}},
+ {ax:2,scene:{ja:'出発の直前',ko:'출발 직전'},q:{ja:'荷造りはいつ終わりますか？',ko:'짐은 언제 다 싸요?'},
+  a:{ja:'数日前に、リストを見ながら完了',ko:'며칠 전에 리스트 보면서 완료'},
+  b:{ja:'前日の夜か当日の朝、頑張って終わる',ko:'전날 밤이나 당일 아침, 기세로 넣는다'}},
+ {ax:1,scene:{ja:'1日目・ホテルに到着',ko:'1일차 · 숙소 도착'},q:{ja:'荷物を置いたら…',ko:'짐을 내려놓고 나면…'},
+  a:{ja:'すぐ出発。初日から1分もムダにしたくない',ko:'바로 출발. 첫날부터 1분도 낭비하기 싫다'},
+  b:{ja:'まずベッドに倒れこんで、ひと休みしてから',ko:'일단 침대에 쓰러져서 좀 쉬고 나서'}},
+ {ax:0,scene:{ja:'1日目・お昼の時',ko:'1일차 · 점심때'},q:{ja:'話題のカフェに2時間待ちの行列。隣には誰も並んでいない古い食堂。',ko:'화제의 카페는 2시간 대기. 옆엔 줄 하나 없는 오래된 식당.'},
+  a:{ja:'並ぶ。話題になっている理由をこの目で確かめたい',ko:'줄 선다. 왜 화제인지 직접 확인하고 싶다'},
+  b:{ja:'食堂に入る。地元の人しかいない店のほうがワクワクする',ko:'식당에 들어간다. 현지인만 있는 가게가 더 설렌다'}},
+ {ax:3,scene:{ja:'1日目・買い物',ko:'1일차 · 쇼핑'},q:{ja:'欲しかったコスメ。目の前の店より、地下鉄で2駅先の店のほうが30%安い。',ko:'사고 싶던 코스메. 지금 가게보다 지하철 두 정거장 떨어진 가게가 30% 싸다.'},
+  a:{ja:'目の前で買う。旅先の時間もお金のうち',ko:'여기서 산다. 여행지의 시간도 돈이다'},
+  b:{ja:'2駅移動する。30%はさすがに大きい',ko:'두 정거장 간다. 30%는 역시 크다'}},
+ {ax:2,scene:{ja:'1日目・移動中',ko:'1일차 · 이동 중'},q:{ja:'予定の店へ向かう途中、気になる路地を見つけた！',ko:'가기로 한 가게로 가는 길에 끌리는 골목을 발견했다.'},
+  a:{ja:'予定時間を確認。余裕がなければ「また今度」',ko:'시간 확인. 여유 없으면 ‘다음에’'},
+  b:{ja:'とりあえず行ってみる。予定はあとで考える。',ko:'일단 들어가 본다. 일정은 나중에 생각'}},
+ {ax:1,scene:{ja:'2日目・朝',ko:'2일차 · 아침'},q:{ja:'昨日歩きすぎて、足が少し痛い。',ko:'어제 너무 걸어서 발이 좀 아프다.'},
+  a:{ja:'パスを貼って、予定どおり出発',ko:'반창고 붙이고 예정대로 출발'},
+  b:{ja:'午前はゆっくりして、午後から動く',ko:'오전엔 쉬고 오후부터 움직인다'}},
+ {ax:0,scene:{ja:'2日目・街歩き',ko:'2일차 · 거리 산책'},q:{ja:'やはり、旅行は写真でしょう！いちばん撮りたい一枚は？',ko:'가장 찍고 싶은 한 장은?'},
+  a:{ja:'今しか撮れない、期間限定ポップアップの前で',ko:'지금만 찍을 수 있는 기간 한정 팝업 앞에서'},
+  b:{ja:'古い看板が並ぶ路地で、なにげない日常の風景',ko:'오래된 간판이 늘어선 골목의 평범한 일상 풍경'}},
+ {ax:3,scene:{ja:'2日目・夜ごはん',ko:'2일차 · 저녁'},q:{ja:'今夜のごはんはどうしますか？',ko:'오늘 저녁은 어떻게 할까?'},
+  a:{ja:'予約した韓牛の焼肉の店で、ちょっといいお酒も',ko:'예약한 한우집에서 좋은 술도 한 잔'},
+  b:{ja:'屋台と市場をはしごして、安くたくさん',ko:'포장마차와 시장을 돌며 싸게 많이'}},
+ {ax:1,scene:{ja:'2日目・カフェで休み',ko:'2일차 · 카페 휴식'},q:{ja:'気づいたら、どれくらいいましたか？',ko:'정신 차려 보면 얼마나 있었어요?'},
+  a:{ja:'30分。少し休んだらすぐ次の場所へ',ko:'30분. 충전되면 다음 장소로'},
+  b:{ja:'2時間。ここが今日のハイライトかもしれない',ko:'2시간. 여기가 오늘의 하이라이트일지도'}},
+ {ax:2,scene:{ja:'3日目・急な雨',ko:'3일차 · 갑작스러운 비'},q:{ja:'期待してた屋外スポットに行けなくなった。',ko:'가려던 야외 스폿에 못 가게 됐다.'},
+  a:{ja:'用意しておいた「雨の日プラン」に切り替える',ko:'준비해 둔 ‘비 오는 날 플랜’으로 바꾼다'},
+  b:{ja:'雨宿りしたカフェで、次にどうするか決める',ko:'비를 피한 카페에서 다음을 정한다'}},
+ {ax:1,scene:{ja:'3日目・夜10時',ko:'3일차 · 밤 10시'},q:{ja:'まだ元気ですか？',ko:'아직 쌩쌩해요?'},
+  a:{ja:'もう1か所行ける。夜の街もこれから！',ko:'한 군데 더 갈 수 있다. 밤거리는 지금부터'},
+  b:{ja:'もう疲れたー。パックをして、ベッドでのんびり',ko:'팩 하고 침대에서 뒹굴뒹굴'}},
+ {ax:3,scene:{ja:'3日目・予算チェック',ko:'3일차 · 예산 체크'},q:{ja:'このままだと予算オーバーしそう。',ko:'이대로면 예산을 넘길 것 같다.'},
+  a:{ja:'せっかく来たんだし、楽しんだもの勝ち',ko:'모처럼 왔는데 즐기는 사람이 이기는 거다'},
+  b:{ja:'残りの日で調整して、予算内に戻す',ko:'남은 날에 조정해서 예산 안으로 돌린다'}},
+ {ax:0,scene:{ja:'3日目・おみやげ',ko:'3일차 · 기념품'},q:{ja:'自分へのおみやげは？',ko:'나를 위한 기념품은?'},
+  a:{ja:'日本ではまだ買えない、新作コスメやブランド',ko:'일본에선 아직 못 사는 신상 코스메나 브랜드'},
+  b:{ja:'市場で売っている韓国のりやお茶、現場の味を買う',ko:'시장에서 무게로 파는 김이나 전통차, 노포의 맛'}},
+ {ax:2,scene:{ja:'最終日・空港へ',ko:'마지막 날 · 공항으로'},q:{ja:'家に帰りましょう！空港に行く時、私は？',ko:'공항엔 몇 시에 도착해요?'},
+  a:{ja:'余裕をもって。免税店をゆっくり見たい',ko:'여유 있게. 면세점도 천천히 보고 싶다'},
+  b:{ja:'ギリギリまで遊んで、毎回ちょっと走る',ko:'아슬아슬하게 놀다가 매번 좀 뛴다'}},
+ {ax:1,scene:{ja:'帰りの機内',ko:'귀국 비행기'},q:{ja:'旅の感想をひとことで言うと？',ko:'여행 소감을 한마디로 하면?'},
+  a:{ja:'「全部まわれた！ 疲れたけど最高」',ko:'“다 돌았다! 피곤하지만 최고”'},
+  b:{ja:'「よく休んだ。来たときより元気」',ko:'“잘 쉬었다. 올 때보다 쌩쌩”'}},
+ {ax:0,scene:{ja:'帰国した翌日',ko:'귀국 다음 날'},q:{ja:'友だちにいちばん自慢したいのは？',ko:'친구에게 제일 자랑하고 싶은 건?'},
+  a:{ja:'日本でまだ誰も知らない、オープンしたお店',ko:'일본에선 아직 아무도 모르는 막 오픈한 가게'},
+  b:{ja:'現場の人しか知らない、昔からあるお店',ko:'현지인만 아는 오래된 가게'}},
+ {ax:3,scene:{ja:'帰国して1週間',ko:'귀국 일주일 뒤'},q:{ja:'カードの明細書が届いた。',ko:'카드 명세서가 왔다.'},
+  a:{ja:'見なかったことにする。楽しかったから！',ko:'못 본 걸로 한다. 즐거웠으니까'},
+  b:{ja:'予算内でおさまって、小さくガッツポーズ',ko:'예산 안이라 작게 주먹 불끈'}}
+];
+
+/* ===== Deep analysis =====
+   AXT: one paragraph per letter × strength. Strength = how many of that axis's 5 answers went to the winning letter: s=5, c=4, w=3.
+   hid: shown under 「実はこんな一面も」 when the OPPOSITE letter won by only 3–2 (this letter is the latent side). */
+const L2=(ja,ko)=>({ja,ko});
+const AXT={
+ T:{s:L2('あなたのアンテナは、いつも「いま」に向いています。旅先を調べるとき、まず開くのはショート動画とSNSの検索。「先月オープン」「日本未上陸」という言葉を見ると、それだけで行く理由になります。逆に「昔からある定番」には、正直ちょっと物足りなさを感じていませんか？','당신의 안테나는 늘 ‘지금’을 향해 있어요. 여행지를 찾을 때 제일 먼저 여는 건 숏폼과 SNS 검색. ‘지난달 오픈’, ‘일본 미입점’이라는 말만 봐도 갈 이유가 충분하죠. 반대로 ‘오래된 정석 코스’에는 솔직히 살짝 심심함을 느끼지 않나요?'),
+    c:L2('新しいものへの好奇心が、旅のエンジンです。話題の店はひととおりチェックしますが、ただの流行りにはすぐ飛びつかない冷静さもあります。「バズっている」と「本当にいい」をちゃんと見分けたいタイプ。','새로운 것에 대한 호기심이 여행의 엔진이에요. 화제의 가게는 한 번씩 체크하지만, 유행이라고 바로 달려들지는 않는 냉정함도 있어요. ‘핫한 것’과 ‘진짜 좋은 것’을 제대로 구별하고 싶은 타입.'),
+    w:L2('トレンドは気になるけれど、それだけでは満足できない人。新しいカフェに行った帰り道、古い食堂の看板が気になって足を止める…そんな瞬間がよくあるはずです。','트렌드는 신경 쓰이지만 그것만으로는 만족하지 못하는 사람. 신상 카페에 다녀오는 길에 오래된 식당 간판이 눈에 밟혀 발걸음을 멈추는… 그런 순간이 자주 있을 거예요.'),
+    hid:L2('ローカル派のあなたですが、実は新しいものにもかなり敏感です。友だちが「ここ、最近オープンしたんだって」と言うと、興味なさそうな顔をしながら、こっそり保存していませんか？','로컬파인 당신이지만 사실 새로운 것에도 꽤 민감해요. 친구가 ‘여기 최근에 오픈했대’ 하면 관심 없는 척하면서 몰래 저장해 두지 않나요?')},
+ L:{s:L2('あなたが旅で探しているのは「その街の日常」です。観光客向けの店より、地元の人が通う店。ガイドブックより、現地の人のブログ。行列のできる新店を見ても、心はそこまで動かないはずです。','당신이 여행에서 찾는 건 ‘그 동네의 평소’예요. 관광객용 가게보다 현지인이 다니는 가게, 가이드북보다 현지인 블로그. 줄 선 신상 가게를 봐도 마음이 크게 움직이진 않을 거예요.'),
+    c:L2('話題のスポットも嫌いではないけれど、記憶に残るのはいつも「地元の人に混ざった時間」。メニューが読めない店に入る勇気があって、なぜかその店の当たり率が高いのがあなたです。','핫플도 싫진 않지만, 기억에 남는 건 늘 ‘현지인 틈에 섞였던 시간’. 메뉴를 못 읽는 가게에도 들어가는 용기가 있고, 이상하게 그런 가게의 성공률이 높은 게 당신이에요.'),
+    w:L2('ローカル寄りですが、流行にも素直に反応します。「地元の人しか行かない店」と「いまSNSで話題の店」を、1日の中で上手に両方まわれるバランス型。','로컬 쪽이지만 유행에도 솔직하게 반응해요. ‘현지인만 가는 가게’와 ‘요즘 SNS 핫플’을 하루 안에 둘 다 잘 도는 밸런스형.'),
+    hid:L2('トレンド派に見えて、実は「昔ながら」にめっぽう弱い一面も。最新スポットを回ったあとで心に残っているのは、帰り道にふらっと寄った古い食堂だったりします。','트렌드파처럼 보여도 사실 ‘옛날 그대로’에 엄청 약한 면이 있어요. 최신 핫플을 돌고 나서 마음에 남는 건 돌아오는 길에 들른 오래된 식당이기도 해요.')},
+ A:{s:L2('旅先のあなたは、日常の2倍速で動きます。目覚ましより先に起き、気づけば歩数は2万歩超え。「せっかく来たんだから」が口ぐせで、ホテルはほぼ寝るためだけの場所。帰国してから筋肉痛が来て、はじめて自分が疲れていたことに気づくタイプです。','여행지의 당신은 평소의 2배속으로 움직여요. 알람보다 먼저 일어나고, 정신 차리면 2만 보 돌파. ‘여기까지 왔는데’가 입버릇이고 숙소는 거의 잠만 자는 곳. 귀국 후 근육통이 오고 나서야 피곤했다는 걸 깨닫는 타입이에요.'),
+    c:L2('行きたい場所が多く、体力もちゃんとついてくるタイプ。ただ、夕方にカフェでひと休みすれば、夜もまだまだ動けることを、あなたはよく知っています。','가고 싶은 곳이 많고 체력도 받쳐 주는 타입. 다만 저녁 무렵 카페에서 한 번 충전하면 밤에 한 번 더 달릴 수 있다는 걸 당신은 잘 알고 있어요.'),
+    w:L2('動きたい気持ちと休みたい気持ちが、ちょうど半分ずつ。午前中はフル回転なのに、午後に急に電池が切れる…という日が多くありませんか？','움직이고 싶은 마음과 쉬고 싶은 마음이 딱 반반. 오전엔 풀가동인데 오후에 갑자기 배터리가 뚝 떨어지는 날이 많지 않나요?'),
+    hid:L2('のんびり派のあなたですが、スイッチが入ると誰よりも動きます。「今日はゆっくりしよう」と言った日に限って、いちばん歩いていませんか？','느긋파인 당신이지만 스위치가 켜지면 누구보다 많이 움직여요. ‘오늘은 쉬엄쉬엄하자’고 한 날에 오히려 제일 많이 걷지 않나요?')},
+ C:{s:L2('あなたにとって旅は「回復」の時間です。予定は1日2〜3個で十分。気に入ったカフェがあれば2時間いても平気で、むしろそれが旅のハイライトになることも。「何もしない時間」を予定に入れられる、ちょっと上級者の旅人です。','당신에게 여행은 ‘회복’의 시간이에요. 일정은 하루 2~3개면 충분. 마음에 드는 카페가 있으면 2시간도 거뜬하고, 오히려 그게 여행의 하이라이트가 되기도 해요. ‘아무것도 안 하는 시간’을 일정에 넣을 줄 아는, 조금 상급자 여행자예요.'),
+    c:L2('詰め込むより、ひとつひとつを味わいたい人。友だちが「次行こう！」と言っても、もう少しここにいたい…と思ったこと、きっと何度もあるはずです。','빡빡하게 도는 것보다 하나하나 음미하고 싶은 사람. 친구가 ‘다음 가자!’ 해도 조금만 더 있고 싶다… 생각한 적, 분명 여러 번 있을 거예요.'),
+    w:L2('基本はゆったり派ですが、「ここだけは絶対」という場所には驚くほどの行動力を見せます。普段省エネなぶん、本気を出すポイントがはっきりしているタイプ。','기본은 느긋파지만 ‘여기만은 꼭’ 하는 곳에는 놀라운 행동력을 보여요. 평소 절전 모드인 만큼 전력을 쏟는 포인트가 확실한 타입.'),
+    hid:L2('アクティブに見えて、実は「何もしない時間」がないと続かない人。旅の途中でふと静かな場所を探しはじめたら、それはあなたの充電サインです。','활동적으로 보여도 사실 ‘아무것도 안 하는 시간’이 없으면 오래 못 가는 사람. 여행 중에 문득 조용한 곳을 찾기 시작하면 그게 당신의 충전 신호예요.')},
+ P:{s:L2('あなたにとって計画は、旅の「お守り」です。日ごとの予定、移動時間、予約番号、雨の日のプランBまで。スクリーンショットのフォルダは、出発前からもう旅行記のよう。計画どおりに進んだ日の夜、ホテルでひとり静かに満足しているはずです。','당신에게 계획은 여행의 ‘부적’이에요. 날짜별 일정, 이동 시간, 예약 번호, 비 오는 날 플랜 B까지. 캡처 폴더는 출발 전부터 이미 여행기 같죠. 계획대로 흘러간 날 밤, 숙소에서 혼자 조용히 뿌듯해할 거예요.'),
+    c:L2('大枠はしっかり決めて、細かいところは現地で調整するタイプ。「ここだけは外せない」予約はきっちり押さえつつ、空き時間もちゃんと残しておける、頼れる段取り上手です。','큰 틀은 확실히 정하고 세부는 현지에서 조정하는 타입. ‘여긴 꼭’ 하는 예약은 확실히 잡아 두면서도 빈 시간을 남겨 둘 줄 아는, 믿음직한 준비왕이에요.'),
+    w:L2('計画は立てるけれど、その計画を守れるかは半々。行きたい場所リストは完璧なのに、当日の気分で順番がどんどん入れ替わっていきます。','계획은 세우지만 지킬지는 반반. 가고 싶은 곳 리스트는 완벽한데, 당일 기분에 따라 순서가 계속 바뀌어요.'),
+    hid:L2('気まぐれ派のあなたですが、出発前夜にこっそりGoogleマップに星をつけまくっているはず。自由に見えて、下調べはしっかりしているタイプです。','즉흥파인 당신이지만 출발 전날 밤 몰래 구글맵에 별표를 잔뜩 찍어 두었을 거예요. 자유로워 보여도 사전 조사는 제대로 하는 타입.')},
+ F:{s:L2('決めすぎると、旅がつまらなくなる。それがあなたの本音です。航空券とホテルさえあれば、あとは現地でなんとかなると思っていて、実際なんとかなってきました。偶然入った店が、毎回いちばんの思い出になるタイプ。','너무 정해 두면 여행이 재미없어진다. 그게 당신의 진심이에요. 항공권과 숙소만 있으면 나머진 현지에서 어떻게든 된다고 생각하고, 실제로 늘 어떻게든 됐죠. 우연히 들어간 가게가 매번 최고의 추억이 되는 타입.'),
+    c:L2('「行きたい場所」はいくつかあるけれど、時間割は作らない派。その日の天気や気分で決めたほうが、旅が自分のものになる感じがするはずです。','‘가고 싶은 곳’은 몇 개 있지만 시간표는 안 만드는 파. 그날 날씨나 기분으로 정하는 게 여행이 내 것이 되는 느낌이 들 거예요.'),
+    w:L2('基本は気まぐれですが、大事なところだけは押さえる現実派。人気店の予約だけはしっかり取っているのに、それ以外は白紙…というメリハリが、実はいちばん旅上手かもしれません。','기본은 즉흥이지만 중요한 건 챙기는 현실파. 인기 맛집 예약만은 확실히 잡아 두고 나머진 백지… 이 완급 조절이 사실 가장 여행 고수일지도 몰라요.'),
+    hid:L2('計画派なのに、旅でいちばん楽しかったのは「予定外」の出来事だったりしませんか？ 予定を立ててあるからこそ、安心して寄り道を楽しめるのかもしれません。','계획파인데 여행에서 제일 즐거웠던 건 ‘계획에 없던’ 일이지 않았나요? 계획은 당신이 마음껏 벗어나기 위한 안전망일지도 몰라요.')},
+ Y:{s:L2('旅は「ご褒美」。だから、ここでケチるのは違う、と心のどこかで決めています。値段より「後悔しないか」で選ぶので、迷ったら高いほう。帰国後のカード明細は、思い出の振り返りとして読むことにしているはずです。','여행은 ‘나에게 주는 선물’. 그러니 여기서 아끼는 건 아니라고 마음속 어딘가에서 정해 두었어요. 가격보다 ‘후회하지 않을까’로 고르니, 고민되면 비싼 쪽. 귀국 후 카드 명세서는 추억 회상용으로 읽기로 했을 거예요.'),
+    c:L2('お金を使うことに罪悪感はないけれど、使いどころはちゃんと選ぶ人。宿やごはんには投資して、移動や日用品はさらっと節約する。満足度の高い旅をつくるのが上手です。','돈 쓰는 데 죄책감은 없지만 쓸 곳은 제대로 고르는 사람. 숙소와 식사엔 투자하고 이동이나 생활용품은 슬쩍 아껴요. 만족도 높은 여행을 만드는 데 능숙해요.'),
+    w:L2('「せっかくだし」と「でももったいない」が、毎回頭の中でケンカしています。結局買うけれど、レジの前で一度だけ深呼吸する…そんなあなたです。','‘기왕 온 김에’와 ‘그래도 아까운데’가 매번 머릿속에서 싸워요. 결국 사긴 하지만 계산대 앞에서 한 번 심호흡하는… 그게 당신이에요.'),
+    hid:L2('節約派のあなたにも、「これだけは」という例外があります。普段は比較しまくるのに、ある瞬間だけ値段も見ずにカゴへ入れる。その瞬間のあなたは、とても幸せそうです。','알뜰파인 당신에게도 ‘이것만은’ 하는 예외가 있어요. 평소엔 엄청 비교하면서 어떤 순간엔 가격도 안 보고 장바구니에 넣죠. 그때의 당신은 정말 행복해 보여요.')},
+ S:{s:L2('あなたの旅には「コスパ」という強い味方がいます。同じ物なら少しでも安いほうへ。でもそれはケチだからではなく、浮いたお金で「もう1つ楽しいこと」を足したいから。予算内で旅を終えたときの達成感は、ほかの何にも代えられません。','당신의 여행에는 ‘가성비’라는 든든한 아군이 있어요. 같은 물건이면 조금이라도 싼 쪽으로. 하지만 그건 짠돌이라서가 아니라, 아낀 돈으로 ‘즐거운 일 하나 더’를 더하고 싶어서. 예산 안에서 여행을 마쳤을 때의 성취감은 무엇과도 바꿀 수 없죠.'),
+    c:L2('基本は節約派。でも「ここだけは」というポイントには、ためらわずにお金を使います。小銭は惜しむのに、推しやごはんには気前がいい…と言われたことはありませんか？','기본은 알뜰파. 하지만 ‘여기만은’ 하는 포인트엔 망설임 없이 돈을 써요. 잔돈은 아끼면서 최애나 밥에는 통이 크다… 이런 말 들어 본 적 없나요?'),
+    w:L2('節約したい気持ちはあるけれど、旅先ではつい財布のひもがゆるみがち。帰国してから「あれ、意外と使ってた」と気づくのが、毎回の恒例行事です。','아끼고 싶은 마음은 있지만 여행지에선 지갑이 자꾸 열려요. 귀국하고 나서야 ‘어, 생각보다 많이 썼네’ 깨닫는 게 매번의 연례행사.'),
+    hid:L2('ご褒美派に見えて、実はレシートをちゃんと見返す堅実さもあります。使うときは使うけれど、「元を取れたか」はしっかり気にしています。','플렉스파처럼 보여도 사실 영수증을 다시 확인하는 꼼꼼함이 있어요. 쓸 땐 쓰지만 ‘본전을 뽑았는지’는 확실히 신경 써요.')}
+};
+
+/* Per type: hook (opening), scene (on the trip), mate (how companions see you), st/pf ([title, line] × 3), secret. */
+const S3=(a)=>a.map(([tj,dj,tk,dk])=>({t:L2(tj,tk),d:L2(dj,dk)}));
+const DEEP={
+ TAPY:{hook:L2('ライブでもポップアップでも、「これのために行く」と決めたら全力。あなたの旅は、出発のずっと前から始まっています。チケットの当落発表の日が1年でいちばん緊張する日で、当たった瞬間に航空券とホテルを10分で押さえる。ペンライトの電池、うちわ、会場までの最短ルート、終演後に入れるカフェ。準備そのものが、すでに「推し活」の一部です。','콘서트든 팝업이든 ‘이걸 위해 간다’고 정하면 전력투구. 당신의 여행은 출발 한참 전부터 시작돼요. 티켓 당락 발표일이 1년 중 제일 떨리는 날이고, 당첨되는 순간 10분 만에 항공권과 숙소를 잡죠. 응원봉 배터리, 슬로건, 공연장까지 최단 루트, 공연 끝나고 들어갈 카페까지. 준비 자체가 이미 ‘덕질’의 일부예요.'),
+  scene:L2('現地では、聖地めぐりと公演が二本柱。事務所の前で写真を撮り、推しが行ったカフェで同じメニューを頼み、夜は全力で叫ぶ。翌朝声が出なくても、それは勲章です。','현지에선 성지순례와 공연이 두 기둥. 소속사 앞에서 사진 찍고, 최애가 갔던 카페에서 같은 메뉴를 시키고, 밤엔 전력으로 소리 질러요. 다음 날 목이 쉬어도 그건 훈장이에요.'),
+  mate:L2('同行者から見たあなたは「頼れる隊長」。チケットの取り方も会場の入り方も、あなたに聞けば全部解決します。ただ、推しの話が始まると30分は止まらないので、ファンではない友だちは少しだけ置いていかれがち。','동행자가 보는 당신은 ‘믿음직한 대장’. 티켓팅도 입장 방법도 당신한테 물어보면 다 해결돼요. 다만 최애 얘기가 시작되면 30분은 안 멈춰서, 팬이 아닌 친구는 살짝 소외되기도.'),
+  st:S3([['情報収集力','公式発表から現地の交通規制まで、誰より早く正確に把握します。','정보력','공식 공지부터 현지 교통 통제까지 누구보다 빠르고 정확하게 파악해요.'],['段取り力','チケット・移動・宿を一気に押さえる手際は、もはやプロ級。','준비력','티켓·이동·숙소를 한 번에 잡는 손놀림은 거의 프로급.'],['全力で楽しむ力','「楽しかった」の熱量が高く、一緒にいる人まで元気にします。','몰입력','‘즐거웠다’의 열량이 높아서 같이 있는 사람까지 신나게 만들어요.']]),
+  pf:S3([['推し以外の韓国を見逃しがち','何度も来ているのに、景福宮には行ったことがない…なんてことも。','최애 말고 한국을 놓치기 쉬움','몇 번이나 왔는데 경복궁은 가 본 적 없는… 일도.'],['体力の前借り','公演の翌日はほぼ寝て終わります。日程に回復日を入れておくと◎。','체력 선불','공연 다음 날은 거의 자다 끝나요. 회복일을 일정에 넣어 두면 좋아요.'],['予算が「推し」基準','グッズ売り場に入ると、急に財布のひもがゆるみます。','예산이 ‘최애’ 기준','굿즈 앞에서는 금전 감각이 다른 사람이 돼요.']]),
+  secret:L2('実は、公演そのものと同じくらい「同じ推しを好きな人と語り合う時間」が好きだったりしませんか？','사실 공연만큼이나 ‘같은 최애를 좋아하는 사람들과 수다 떠는 시간’을 좋아하지 않나요?')},
+ TAPS:{hook:L2('推しのためなら、ほかの全部を削れる人。航空券は深夜便、ホテルは駅から少し遠い安宿、ごはんはコンビニ。でも、チケットとトレカにだけは1ミリも妥協しません。あなたの財布には、はっきりとした「優先順位」があります。','최애를 위해서라면 나머지는 다 줄일 수 있는 사람. 항공권은 심야편, 숙소는 역에서 조금 먼 저렴한 곳, 밥은 편의점. 그래도 티켓과 포카에는 1mm도 타협하지 않아요. 당신의 지갑엔 확실한 ‘우선순위’가 있어요.'),
+  scene:L2('現地では、無料で楽しめる聖地を効率よく回ります。事務所前の記念写真、アルバムショップの特典比較、ファン同士のトレカ交換。お金をかけずに満足度を最大化する方法を、誰よりも知っています。','현지에선 무료로 즐길 수 있는 성지를 효율적으로 돌아요. 소속사 앞 기념사진, 앨범숍 특전 비교, 팬끼리 포카 교환. 돈 안 들이고 만족도를 최대로 끌어올리는 법을 누구보다 잘 알아요.'),
+  mate:L2('同行者から見たあなたは「節約の先生」。安い航空券の取り方も、無料で入れるスポットも教えてくれます。ただ、グッズの前で急に財布が開く瞬間を見て、友だちは毎回ちょっと笑っています。','동행자가 보는 당신은 ‘절약 선생님’. 싼 항공권 잡는 법도, 무료 스폿도 알려 줘요. 다만 굿즈 앞에서 갑자기 지갑이 열리는 순간을 보고 친구들은 매번 살짝 웃어요.'),
+  st:S3([['予算管理','旅の総額を最初に決め、最後までほぼ守り切ります。','예산 관리','여행 총액을 처음에 정하고 끝까지 거의 지켜요.'],['情報の早さ','LCCのセールも無料イベントも、見逃しません。','정보 속도','LCC 특가도 무료 이벤트도 놓치지 않아요.'],['つながる力','トレカ交換やファン同士の交流で、旅先に友だちができます。','연결력','포카 교환이나 팬 교류로 여행지에서 친구가 생겨요.']]),
+  pf:S3([['体力を削りすぎ','深夜便＋早朝移動のコンボで、公演前にすでにヘトヘト。','체력을 너무 깎음','심야편+새벽 이동 콤보로 공연 전에 이미 녹초.'],['「安い」の落とし穴','宿代を浮かせたつもりが、移動に時間がかかり、交通費まで入れると結局トントン。','‘싼 게’ 함정','저렴한 숙소 위치 때문에 이동 시간과 돈이 늘어 결국 비슷해지기도.'],['ごはんがおろそか','せっかくの韓国なのに、記憶に残る食事がコンビニだけ…にならないように。','식사가 소홀','모처럼 한국인데 기억에 남는 밥이 편의점뿐… 이 되지 않게.']]),
+  secret:L2('「節約してる」と言いつつ、実は旅のあとに残高を見るのがちょっと楽しみなタイプ。やりくりそのものが、あなたにとってはゲームなんです。','‘아끼는 중’이라면서 사실 여행 후 잔고 확인을 은근히 즐기는 타입. 살림 자체가 당신에겐 게임이에요.')},
+ TAFY:{hook:L2('限定品の気配を察知すると、予定を変えてでも駆けつけるのがあなた。SNSで新しいポップアップを見つけた瞬間、その日の予定は白紙に。「限定」「先着」「本日から」という言葉に体が先に反応して、気づけば行列の先頭近くにいます。','당신을 움직이는 건 계획이 아니라 ‘촉’이에요. SNS에서 새 팝업을 본 순간 그날 일정은 백지로. ‘한정’, ‘선착순’, ‘오늘부터’라는 말에 몸이 먼저 반응해서, 정신 차리면 줄 맨 앞쪽에 서 있어요.'),
+  scene:L2('現地では、聖水や汝矣島のポップアップを渡り歩きます。両手いっぱいのショッパーに、スマホには整理券のQR。帰国の日、スーツケースが1個増えているのは、もはや毎回のこと。','현지에선 성수와 여의도 팝업을 옮겨 다녀요. 양손 가득한 쇼핑백에 폰에는 번호표 QR. 귀국 날 캐리어가 하나 늘어나 있는 건 이제 매번 있는 일.'),
+  mate:L2('同行者から見たあなたは「最強のナビ」。いまどこが熱いかを全部知っていて、一緒にいると旅が一気に華やかになります。ただ、「ちょっとだけ見ていい？」が3時間になることは、友だちも覚悟しています。','동행자가 보는 당신은 ‘최강의 내비’. 지금 어디가 핫한지 다 알아서, 같이 있으면 여행이 확 화려해져요. 다만 ‘잠깐만 봐도 돼?’가 3시간이 되는 건 친구들도 각오하고 있어요.'),
+  st:S3([['嗅覚','まだ誰も知らない「次に来るもの」を見つけるのが早い。','촉','아직 아무도 모르는 ‘다음 유행’을 빨리 찾아내요.'],['決断の速さ','迷う前に動くので、限定品を逃しません。','결단력','고민하기 전에 움직여서 한정판을 놓치지 않아요.'],['場を盛り上げる力','戦利品の話だけで、帰国後の飲み会が1時間もちます。','분위기 메이커','전리품 이야기만으로 귀국 후 모임이 1시간은 가요.']]),
+  pf:S3([['衝動の後悔','帰国後、似たような物が3つ出てくることも。','충동 후회','귀국 후 비슷한 물건이 3개 나오기도.'],['予定が崩れがち','ポップアップ優先で、予約していた店をすっぽかすリスクあり。','일정 붕괴','팝업 우선이라 예약한 가게를 놓칠 위험.'],['荷物問題','帰りの空港で、重量オーバーの追加料金に泣く可能性大。','짐 문제','귀국 공항에서 무게 초과 추가 요금에 울 가능성 大.']]),
+  secret:L2('実は、買った物そのものより「手に入れるまでの過程」が好き。家に帰って開封したら、少しだけ熱が冷めていませんか？','사실 산 물건 자체보다 ‘손에 넣기까지의 과정’을 좋아해요. 집에 와서 개봉하면 살짝 열기가 식지 않나요?')},
+ TAFS:{hook:L2('「タダでもらえる」と聞いて素通りできる人は、あまりいません。でもあなたは、それを旅のメインにできる人です。オープン記念の配布、フォローでもらえるノベルティ、スタンプラリーの景品。お得な情報を見つけたら、即移動。その行動力は本物です。','‘공짜로 준다’는 말을 그냥 지나칠 사람은 많지 않죠. 그런데 당신은 그걸 여행의 메인으로 만들 수 있는 사람이에요. 오픈 기념 증정, 팔로우하면 주는 굿즈, 스탬프 투어 경품. 정보를 보면 바로 이동하는 행동력은 진짜예요.'),
+  scene:L2('現地では、ポップアップとイベントブースをはしご。トートバッグが1枚、また1枚と増え、試供品だけで1週間分のスキンケアがそろいます。お金はほとんど使っていないのに、なぜか誰よりも荷物が多いのがあなた。','현지에선 팝업과 이벤트 부스를 순회. 에코백이 한 장, 또 한 장 늘어나고 샘플만으로 일주일치 스킨케어가 완성돼요. 돈은 거의 안 썼는데 이상하게 누구보다 짐이 많은 게 당신.'),
+  mate:L2('同行者から見たあなたは「お得の案内人」。「ここフォローしたらもらえるよ」と教えてくれるので、一緒にいると得をします。ただ、行列に並ぶかどうかの判断が「もらえる物」基準なので、たまに予定が大きくずれます。','동행자가 보는 당신은 ‘이득 안내자’. ‘여기 팔로우하면 줘’ 하고 알려 줘서 같이 있으면 득을 봐요. 다만 줄을 설지 말지가 ‘받을 수 있는 것’ 기준이라 가끔 일정이 크게 밀려요.'),
+  st:S3([['フットワーク','情報から行動までが最短。思い立ったら5分後にはもう移動中。','기동력','정보에서 행동까지 최단 거리. 마음먹으면 5분 뒤엔 이미 이동 중.'],['コスパ最強','使ったお金に対して、持ち帰る物と思い出の量が圧倒的。','가성비 최강','쓴 돈에 비해 가져오는 물건과 추억의 양이 압도적.'],['人懐っこさ','イベントのスタッフや並んでいる人と、すぐ仲良くなれます。','친화력','이벤트 스태프나 줄 선 사람과도 금방 친해져요.']]),
+  pf:S3([['時間のコスト','無料のために1時間並んで、気づけば夕方…ということも。','시간 비용','공짜를 위해 1시간 줄 서다 보면 어느새 저녁… 이 되기도.'],['いらない物が増える','帰国後、使わないトートバッグの山を前に我に返ります。','안 쓰는 물건 증가','귀국 후 안 쓰는 에코백 더미 앞에서 정신이 들어요.'],['フォローしすぎ','帰国したら、知らないブランドのアカウントを20個フォローしていることに。','과다 팔로우','귀국해 보면 모르는 브랜드 계정 20개를 팔로우 중.']]),
+  secret:L2('実は「もらえた物」より「ラッキーだった」という感覚が好き。旅の思い出を話すとき、値段の話をしているあなたがいちばん楽しそうです。','사실 ‘받은 물건’보다 ‘운이 좋았다’는 느낌을 좋아해요. 여행 얘기를 할 때 가격 얘기를 하는 당신이 제일 즐거워 보여요.')},
+ TCPY:{hook:L2('あなたの旅のテーマは「アップデート」。観光地を回るより、帰国したときに自分が少し変わっていることが大事です。ヘッドスパ、パーソナルカラー、ヘアサロン、プロフィール写真。予約表を並べると、まるで美容のカルテのよう。','당신의 여행 테마는 ‘업데이트’. 관광지를 도는 것보다 귀국했을 때 내가 조금 달라져 있는 게 중요해요. 헤드스파, 퍼스널컬러, 헤어살롱, 프로필 사진. 예약표를 늘어놓으면 마치 뷰티 차트 같아요.'),
+  scene:L2('現地では、予約から予約へと移動する一日。合間にカフェで鏡をチェックし、夕方には「別人みたい」と言われる自分になっています。シートマスクをしたまま次の店へ向かっても、気にしません。','현지에선 예약에서 예약으로 이동하는 하루. 사이사이 카페에서 거울을 체크하고, 저녁엔 ‘딴사람 같다’는 말을 듣는 내가 돼 있어요. 시트마스크를 붙인 채 다음 가게로 가도 신경 안 써요.'),
+  mate:L2('同行者から見たあなたは「美容のコンシェルジュ」。どこがいいか、何を頼めばいいか、全部わかっています。ただ、予約の時間が詰まっているので、友だちとのんびりする時間は少なめかも。','동행자가 보는 당신은 ‘뷰티 컨시어지’. 어디가 좋은지, 뭘 받으면 되는지 다 알아요. 다만 예약 시간이 빽빽해서 친구랑 느긋하게 있을 시간은 적을지도.'),
+  st:S3([['目的意識','「何のために行くか」がはっきりしているので、満足度が高い。','목적의식','‘무엇을 위해 가는지’가 확실해서 만족도가 높아요.'],['予約の達人','人気サロンの空き枠を取るテクニックは一級品。','예약 달인','인기 살롱 빈자리 잡는 기술은 일급.'],['変化を楽しむ力','新しい自分を試すことを、怖がりません。','변화를 즐기는 힘','새로운 나를 시도하는 걸 두려워하지 않아요.']]),
+  pf:S3([['予約に追われる','分刻みのスケジュールで、移動中に食事を抜きがち。','예약에 쫓김','분 단위 스케줄 때문에 이동 중에 밥을 거르기 쉬워요.'],['期待値が高すぎる','仕上がりが想像と少し違うだけで、1日引きずることも。','기대치 과다','결과가 상상과 조금만 달라도 하루 종일 마음에 걸리기도.'],['言葉の壁','細かい希望を伝えきれず、「もう少し短く」が言えないまま終わることも。','언어의 벽','세세한 요청을 다 전하지 못하고 ‘조금 더 짧게’를 말 못한 채 끝나기도.']]),
+  secret:L2('実は「きれいになりたい」より「自分を大事にしている実感」がほしいタイプ。予約を入れた瞬間から、もう少し元気になっています。','사실 ‘예뻐지고 싶다’보다 ‘나를 아끼고 있다는 실감’이 필요한 타입. 예약한 순간부터 이미 조금 기운이 나 있어요.')},
+ TCPS:{hook:L2('あなたにとってコスメ選びは、買い物ではなく「研究」です。成分表を読み比べ、口コミを集め、価格を比べてから、ようやくカゴに入れる。お手頃価格で「これ、デパコス級では？」という一品を見つけた瞬間が、旅でいちばん興奮する瞬間かもしれません。','당신에게 코스메 고르기는 쇼핑이 아니라 ‘연구’예요. 성분표를 비교하고, 리뷰를 모으고, 가격을 비교한 뒤에야 장바구니에 넣죠. 착한 가격에 ‘이거 백화점급 아냐?’ 싶은 걸 발견한 순간이 여행에서 제일 흥분되는 순간일지도.'),
+  scene:L2('現地では、ダイソーやドラッグストアの棚の前で、気づけば1時間。気になる色を手の甲に塗り比べて、写真を撮り、比較メモを作ります。買った物リストは、そのまま友だちへのおすすめリストになります。','현지에선 다이소나 드럭스토어 진열대 앞에서 어느새 1시간. 테스터를 손등에 나란히 발라 사진을 찍고 비교 메모를 만들어요. 산 물건 리스트는 그대로 친구들 추천 리스트가 돼요.'),
+  mate:L2('同行者から見たあなたは「歩くコスメ辞典」。何を買えばいいか迷ったら、あなたに聞けば答えが出ます。ただ、比較が終わるまで店を出られないので、友だちはたいてい外のベンチで待っています。','동행자가 보는 당신은 ‘걸어 다니는 코스메 사전’. 뭘 살지 고민되면 당신한테 물어보면 답이 나와요. 다만 비교가 끝날 때까지 가게를 못 나와서 친구는 대개 밖 벤치에서 기다려요.'),
+  st:S3([['分析力','成分・価格・口コミを冷静に比べて、失敗しない買い物ができます。','분석력','성분·가격·리뷰를 냉정하게 비교해서 실패 없는 쇼핑을 해요.'],['コスパ感覚','同じ予算で、人の倍の満足度を手に入れます。','가성비 감각','같은 예산으로 남의 두 배 만족도를 얻어요.'],['人に教える力','あなたのおすすめは、なぜか周りでよく売れます。','추천력','당신의 추천템은 이상하게 주변에서 잘 팔려요.']]),
+  pf:S3([['決めるまでが長い','比較しすぎて、閉店時間になってしまうことも。','결정까지 오래 걸림','너무 비교하다가 폐점 시간이 되기도.'],['安さにつられる','「安いから」で買った物が、使われずに残りがち。','싼 맛에 넘어감','‘싸니까’ 산 물건이 안 쓰이고 남기 쉬워요.'],['旅がコスメで埋まる','気づけば、観光地の写真が1枚もない…なんてことも。','여행이 코스메로 꽉 참','정신 차리면 관광지 사진이 한 장도 없는… 일도.']]),
+  secret:L2('実は、自分が使うためというより「誰かに教えるため」に研究している部分もあるはず。あなたのおすすめで友だちが喜ぶのが、いちばんのごほうびです。','사실 내가 쓰려고라기보다 ‘누군가에게 알려 주려고’ 연구하는 부분도 있을 거예요. 당신 추천으로 친구가 기뻐하는 게 최고의 보상이에요.')},
+ TCFY:{hook:L2('あなたのコスメショッピングに、リストはいりません。「かわいい」「気になる」「なんか良さそう」。その直感を信じてカゴに入れていくうちに、気づけば両手がいっぱい。迷ったら両方買う、が旅の基本ルールです。','당신의 코스메 쇼핑엔 리스트가 필요 없어요. ‘예쁘다’, ‘궁금하다’, ‘왠지 좋아 보인다’. 그 직감을 믿고 장바구니에 담다 보면 어느새 양손이 가득. 고민되면 둘 다 산다, 가 여행의 기본 규칙이에요.'),
+  scene:L2('現地では、店に入るたびにテスターで手の甲がカラフルに。免税の手続きはもう慣れたもので、最終日の夜はスーツケースに座り、全体重をかけてなんとか閉めます。','현지에선 가게에 들어갈 때마다 테스터로 손등이 알록달록. 택스리펀 절차는 이미 익숙하고, 마지막 날 밤엔 캐리어 위에 앉아 온몸으로 닫아요.'),
+  mate:L2('同行者から見たあなたは「最高のショッピング仲間」。一緒にいると買い物が何倍も楽しくなります。ただ、あなたの「あとちょっとだけ」で、友だちのスーツケースまで埋まっていくことも。','동행자가 보는 당신은 ‘최고의 쇼핑 메이트’. 같이 있으면 쇼핑이 몇 배로 즐거워져요. 다만 당신의 ‘조금만 더’ 때문에 친구 캐리어까지 차 버리기도.'),
+  st:S3([['直感力','迷わないので、限られた時間でいちばん楽しい買い物ができます。','직감력','망설이지 않아서 한정된 시간에 가장 즐거운 쇼핑을 해요.'],['トレンドの先取り','日本で流行る前のアイテムを、たいてい先に持っています。','트렌드 선점','일본에서 유행하기 전 아이템을 대개 먼저 갖고 있어요.'],['人を楽しませる力','戦利品の開封会は、友だちの間でちょっとしたイベントです。','즐거움 전파력','전리품 개봉회는 친구들 사이의 작은 이벤트예요.']]),
+  pf:S3([['同じ物を二度買い','帰国後、同じリップが2本出てきて首をかしげます。','같은 물건 두 번 구매','귀국 후 같은 립이 2개 나와서 고개를 갸웃.'],['重量オーバー','空港のカウンターで、追加料金の請求にびっくり。','무게 초과','공항 카운터에서 추가 요금 청구에 깜짝.'],['使い切れない','使い切る前に次の旅が来て、ストックが増え続けます。','다 못 씀','다 쓰기도 전에 다음 여행이 와서 재고가 계속 늘어요.']]),
+  secret:L2('実は、買った量より「選んでいる時間」が好き。棚の前で迷っているときのあなたは、旅でいちばんいい顔をしています。','사실 산 양보다 ‘고르는 시간’을 좋아해요. 진열대 앞에서 고민할 때의 당신은 여행 중 가장 좋은 얼굴을 하고 있어요.')},
+ TCFS:{hook:L2('あなたの目は、どんな店に入っても一瞬で「1+1」と「おまけ付き」を見つけます。目的の店は決めていないのに、なぜかセール会場にたどり着く。それは偶然ではなく、あなたの嗅覚です。','당신의 눈은 어떤 가게에 들어가도 순식간에 ‘1+1’과 ‘증정품’을 찾아내요. 목적지는 안 정했는데 어쩐지 세일장에 도착하죠. 그건 우연이 아니라 당신의 촉이에요.'),
+  scene:L2('現地では、ドラッグストアとセールのはしご。おまけの量で商品を選び、気づけば同じ化粧水が4本。それでも「1本あたり半額だった」と満足げに計算しているのがあなたです。','현지에선 드럭스토어와 세일 순회. 증정품 양으로 상품을 고르고, 정신 차리면 같은 토너가 4병. 그래도 ‘한 병당 반값’이라며 뿌듯하게 계산하는 게 당신이에요.'),
+  mate:L2('同行者から見たあなたは「お得探偵」。あなたと一緒だと、同じ物を安く買えます。ただ、レジの直前で「待って、あっちのほうがおまけ多い」と言い出すので、会計まで少し時間がかかります。','동행자가 보는 당신은 ‘이득 탐정’. 당신과 함께면 같은 걸 싸게 살 수 있어요. 다만 계산 직전에 ‘잠깐, 저쪽이 증정품 더 많아’라고 해서 계산까지 시간이 좀 걸려요.'),
+  st:S3([['観察眼','値札、POP、セット内容。小さな違いを一瞬で見抜きます。','관찰력','가격표, POP, 구성품. 작은 차이를 순식간에 꿰뚫어요.'],['損をしない力','同じお金で、いちばん多くを持って帰れる人。','손해 안 보는 힘','같은 돈으로 가장 많이 가져오는 사람.'],['柔軟さ','予定がなくても、行った先でいちばんお得な楽しみ方を見つけます。','유연함','계획이 없어도 간 곳에서 가장 이득인 방법을 찾아요.']]),
+  pf:S3([['ストック過多','洗面所の棚が、同じボトルで埋まっていきます。','재고 과다','세면대 선반이 같은 병으로 채워져요.'],['「お得」が目的になる','本当に欲しかった物より、おまけが多い物を選んでしまうことも。','‘이득’이 목적이 됨','진짜 원하던 것보다 증정품 많은 걸 고르기도.'],['時間を忘れる','セールの比較に夢中で、ごはんの時間を逃しがち。','시간을 잊음','세일 비교에 빠져 밥때를 놓치기 쉬워요.']]),
+  secret:L2('実は「安く買えた」より「賢く選べた自分」がうれしい。レシートを見返して、ひとりでニヤッとしていませんか？','사실 ‘싸게 샀다’보다 ‘현명하게 고른 나’가 기뻐요. 영수증 다시 보면서 혼자 씩 웃지 않나요?')},
+ LAPY:{hook:L2('あなたの旅は、食べることで動いています。行きたい店のリストは出発前から完璧で、予約が取りにくい店ほど燃える。一日五食でも、朝、漢江沿いを走ればプラマイゼロ','당신의 여행은 먹는 걸로 굴러가요. 가고 싶은 가게 리스트는 출발 전부터 완벽하고, 예약이 어려운 곳일수록 불타오르죠. 하루 다섯 끼라도 아침에 한강을 달리면 쌤쌤. 그게 당신의 논리예요.'),
+  scene:L2('現地では、朝ラン → ブランチ → 市場 → カフェ → 焼肉 → 屋台、という鉄壁のローテーション。地図アプリには星マークがびっしりで、移動距離はほぼ「次の店まで」で考えています。','현지에선 아침 러닝 → 브런치 → 시장 → 카페 → 고깃집 → 포차라는 철벽 로테이션. 지도 앱엔 별표가 빼곡하고, 이동 거리는 거의 ‘다음 가게까지’로 생각해요.'),
+  mate:L2('同行者から見たあなたは「食のツアーガイド」。あなたについていけば、絶対においしい物が食べられます。ただ、友だちの胃袋はあなたほど大きくないことを、ときどき思い出してあげて。','동행자가 보는 당신은 ‘미식 투어 가이드’. 당신만 따라가면 무조건 맛있는 걸 먹어요. 다만 친구 위장이 당신만큼 크지 않다는 걸 가끔 떠올려 주세요.'),
+  st:S3([['リサーチ力','現地の口コミまで読み込み、ハズレの店にほぼ当たりません。','리서치력','현지 리뷰까지 읽어서 실패하는 가게가 거의 없어요.'],['行動力','朝から晩まで動いても、食べ物の話になると元気が戻ります。','행동력','아침부터 밤까지 움직여도 음식 얘기만 나오면 기운이 돌아와요.'],['人を笑顔にする力','あなたが選んだ店は、同行者の満足度がとにかく高い。','사람을 웃게 하는 힘','당신이 고른 가게는 동행자 만족도가 정말 높아요.']]),
+  pf:S3([['胃袋の限界','予定を詰めすぎて、最後の名店でもう食べられない悲劇。','위장의 한계','일정을 너무 채워서 마지막 맛집에선 더 못 먹는 비극.'],['予約の時間に追われる','食べているのに、次の予約が気になって落ち着かないことも。','예약 시간에 쫓김','먹으면서도 다음 예약이 신경 쓰여 차분하지 못하기도.'],['食費が想定外','一食ずつは普通でも、五食重なると予算を軽く超えます。','식비가 예상 밖','한 끼씩은 평범해도 다섯 끼가 쌓이면 예산을 가볍게 넘어요.']]),
+  secret:L2('実は、おいしい物を食べることと同じくらい「おいしいね」と言い合える時間が好き。ひとり旅でも、つい誰かに写真を送っていませんか？','사실 맛있는 걸 먹는 것만큼 ‘맛있다’고 말할 수 있는 시간을 좋아해요. 혼자 여행해도 괜히 누군가에게 사진 보내고 있지 않나요?')},
+ LAPS:{hook:L2('あなたにとって、旅のいちばんのごちそうは「朝の市場」です。観光客が起きる前に市場へ行き、湯気の立つ屋台で地元の人と並んで朝ごはん。安くて、うまくて、ちょっと人情がある。そんな場所を見つける力は、誰にも負けません。','당신에게 여행 최고의 진수성찬은 ‘아침 시장’이에요. 관광객이 일어나기 전에 시장에 가서, 김 나는 노점에서 현지인과 나란히 아침을 먹죠. 싸고, 맛있고, 약간의 정이 있는 곳. 그런 곳을 찾는 힘은 누구에게도 지지 않아요.'),
+  scene:L2('現地では、市場から市場へ。キンパを片手に次の屋台を目指し、おかずは量り売りで少しずつ。市場のおばちゃんに顔を覚えられたら、その旅は大成功です。','현지에선 시장에서 시장으로. 김밥 한 손에 다음 노점을 향하고, 반찬은 조금씩 무게로. 시장 이모님이 얼굴을 기억해 주면 그 여행은 대성공이에요.'),
+  mate:L2('同行者から見たあなたは「頼れるローカルガイド」。どこで何を食べればいいか、いくらが相場か、全部知っています。ただ、朝が早すぎて、友だちが起きたころにはもう2軒目にいることも。','동행자가 보는 당신은 ‘믿음직한 로컬 가이드’. 어디서 뭘 먹고 얼마가 적당한지 다 알아요. 다만 아침이 너무 빨라서 친구가 일어났을 땐 이미 두 번째 가게에 있기도.'),
+  st:S3([['相場感覚','ぼったくりにすぐ気づき、適正価格で楽しめます。','시세 감각','바가지를 바로 알아채고 적정 가격으로 즐겨요.'],['打ち解ける力','言葉が少なくても、笑顔とジェスチャーで市場の人と仲良くなれます。','친화력','말이 잘 안 통해도 미소와 손짓으로 시장 사람들과 친해져요.'],['下調べ','市場の開店時間や定休日まで、ちゃんと調べてあります。','사전 조사','시장 여는 시간과 휴무일까지 확실히 조사해 둬요.']]),
+  pf:S3([['現金が足りない','市場にはカードが使えない店も。小銭の準備は念入りに。','현금 부족','시장엔 카드 안 되는 곳도. 잔돈 준비는 꼼꼼히.'],['朝型すぎる','早起きの反動で、夜はホテルで即寝落ち。','너무 아침형','일찍 일어난 반동으로 밤엔 숙소에서 바로 기절.'],['食べ歩きの量','安いからと次々に買って、昼過ぎには満腹で動けなくなることも。','먹방 과다','싸다고 계속 사다 보면 점심 지나 배불러서 못 움직이기도.']]),
+  secret:L2('実は、食べることより「その街の人の暮らしをのぞく」ことが好き。市場のにぎわいの中にいるとき、旅に来たことをいちばん実感していませんか？','사실 먹는 것보다 ‘그 동네 사람들의 삶을 엿보는 것’을 좋아해요. 시장의 북적임 속에 있을 때 여행 왔다는 걸 가장 실감하지 않나요?')},
+ LAFY:{hook:L2('あなたの旅の本番は、日が暮れてから始まります。1軒目は調べておいた老舗、2軒目からは運と縁。オレンジ色のテントに吸い寄せられ、隣のテーブルと乾杯したら、もう友だちです。','당신의 여행은 해가 지고 나서 본게임이 시작돼요. 1차는 미리 찾아 둔 노포, 2차부터는 운과 인연. 주황색 포장마차에 빨려 들어가고, 옆 테이블과 건배하면 이미 친구예요.'),
+  scene:L2('現地では、昼はゆるく街を歩き、夜にすべてを注ぎます。乙支路の路地、鍾路の屋台、締めのヘジャンクッ。ガイドブックに載っていない店ほど、あなたの記憶に深く残ります。','현지에선 낮엔 느슨하게 거리를 걷고 밤에 모든 걸 쏟아요. 을지로 골목, 종로 포차, 마무리 해장국. 가이드북에 없는 가게일수록 당신 기억에 깊이 남아요.'),
+  mate:L2('同行者から見たあなたは「夜の案内人」。あなたについていけば、ひとりでは入れない店に入れます。ただ、「もう1軒だけ」が3回続くので、翌日の予定は午後からにしておくのが正解です。','동행자가 보는 당신은 ‘밤의 안내자’. 당신을 따라가면 혼자선 못 들어갈 가게에 들어갈 수 있어요. 다만 ‘딱 한 군데만 더’가 세 번 이어지니, 다음 날 일정은 오후부터로 잡는 게 정답.'),
+  st:S3([['店選びのセンス','外観だけで「ここは当たり」を見抜く目を持っています。','가게 고르는 센스','외관만 보고 ‘여긴 맛집’을 알아보는 눈이 있어요.'],['場をつくる力','知らない人とも自然に乾杯でき、行く先々で知り合いができて、その出会いが旅の思い出になります。','분위기를 만드는 힘','모르는 사람과도 자연스럽게 건배해서 여행 추억이 사람으로 늘어요.'],['ノリの良さ','予定外の誘いにも、笑って乗れる柔軟さがあります。','흥','예정에 없던 제안에도 웃으며 올라탈 수 있는 유연함.']]),
+  pf:S3([['翌朝問題','前の晩が楽しすぎて、午前の予定がまるごと消えがち。','다음 날 아침 문제','전날 밤이 너무 즐거워서 오전 일정이 통째로 사라지기 쉬워요.'],['会計がふくらむ','はしごするほど、1軒ずつの「まあいいか」が積み重なります。','계산서가 불어남','차수가 늘수록 가게마다 ‘뭐 어때’가 쌓여요.'],['飲みすぎ注意','旅先では、自分の限界を少し低めに見積もっておくのが安全です。','과음 주의','여행지에선 내 주량을 조금 낮게 잡아 두는 게 안전해요.']]),
+  secret:L2('実は、お酒そのものより「その店の空気」が好き。常連さんの笑い声や店主の手さばきを眺めている時間が、いちばん幸せそうです。','사실 술 자체보다 ‘그 가게의 공기’를 좋아해요. 단골들 웃음소리나 사장님 손놀림을 바라보는 시간이 가장 행복해 보여요.')},
+ LAFS:{hook:L2('あなたは、地図アプリを閉じたときにいちばん旅上手になる人です。気になる路地にふらりと入り、小銭で買えるホットクを片手に歩く。お金をかけなくても、街は十分おもしろい。それを誰よりも知っています。','당신은 지도 앱을 껐을 때 가장 여행을 잘하는 사람이에요. 끌리는 골목에 훌쩍 들어가, 동전으로 사는 호떡을 한 손에 들고 걸어요. 돈을 안 들여도 동네는 충분히 재밌다. 그걸 누구보다 잘 알아요.'),
+  scene:L2('現地では、益善洞や西村の路地を目的もなく歩きます。古い看板、窓辺の植木鉢、日なたで寝ている猫。カメラロールには観光名所よりも、そんな「なんでもない景色」が多く残ります。','현지에선 익선동이나 서촌 골목을 목적 없이 걸어요. 오래된 간판, 창가 화분, 볕에서 자는 고양이. 사진첩엔 관광 명소보다 그런 ‘별것 아닌 풍경’이 더 많이 남아요.'),
+  mate:L2('同行者から見たあなたは「街歩きの達人」。あなたと歩くと、いつもの道が急におもしろく見えてきます。ただ、行き先が決まっていないので、時間を気にする友だちは少しそわそわするかも。','동행자가 보는 당신은 ‘동네 산책 달인’. 당신과 걸으면 평범한 길이 갑자기 재밌어 보여요. 다만 목적지가 없어서 시간을 신경 쓰는 친구는 조금 안절부절할지도.'),
+  st:S3([['見つける力','誰も気づかない小さな店や景色を、次々に見つけます。','발견력','아무도 눈치 못 챈 작은 가게나 풍경을 계속 찾아내요.'],['お金をかけない幸せ','少ない予算でも、旅の満足度は誰よりも高い。','돈 안 드는 행복','적은 예산으로도 여행 만족도는 누구보다 높아요.'],['迷子を楽しむ力','道に迷っても慌てず、それすら旅のネタにできます。','길 잃기를 즐기는 힘','길을 잃어도 당황하지 않고 그것마저 여행 이야깃거리로 만들어요.']]),
+  pf:S3([['有名どころを素通り','何度来ても、定番スポットには行かないまま…という人も。','유명한 곳을 지나침','몇 번을 와도 정석 코스엔 안 가 본 채로 남기도.'],['時間の感覚がゆるい','気づけば日が暮れていて、予約の店に間に合わないことも。','느슨한 시간 감각','정신 차리면 해가 져 있어서 예약한 가게에 늦기도.'],['住宅街への配慮','路地には人の暮らしがあります。住宅街では声を控えめに。写真を撮るときも、ご近所への配慮を忘れずに。','주택가 배려','골목엔 사람들의 생활이 있어요. 사진과 목소리는 조용히.']]),
+  secret:L2('実は、ひとりで歩いている時間がいちばん好き。誰かと来ていても、ふと「ちょっとひとりで歩いてくるね」と言いたくなりませんか？','사실 혼자 걷는 시간을 가장 좋아해요. 누구랑 와도 문득 ‘잠깐 혼자 걷고 올게’라고 말하고 싶지 않나요?')},
+ LCPY:{hook:L2('あなたにとって、旅は「自分をととのえる時間」です。観光地を詰め込むより、上質なスパでゆっくりほぐれるほうが大事。予定表には、ちゃんと「何もしない時間」が書き込まれています。','당신에게 여행은 ‘나를 정돈하는 시간’이에요. 관광지를 꽉 채우는 것보다 고급 스파에서 천천히 풀리는 게 중요해요. 일정표엔 확실하게 ‘아무것도 안 하는 시간’이 적혀 있어요.'),
+  scene:L2('現地では、ホテルスパ、韓方トリートメント、ヘッドスパを順番に予約。合間はホテルのバスタブでのんびり。このタイプの正装はバスローブ。片手のシャンパングラスには、もちろんシッケ','현지에선 호텔 스파, 한방 트리트먼트, 헤드스파를 차례로 예약. 사이사이엔 호텔 욕조에서 느긋하게. 가운 차림으로 샴페인 잔에 식혜를 따르는 게 이 유형의 정장이에요.'),
+  mate:L2('同行者から見たあなたは「癒やしのプロデューサー」。あなたが選ぶ場所は、どこも居心地が抜群です。ただ、アクティブ派の友だちとは、朝の起きる時間が2時間ずれる覚悟を。','동행자가 보는 당신은 ‘힐링 프로듀서’. 당신이 고르는 곳은 어디든 편안함이 최고예요. 다만 활동파 친구와는 기상 시간이 2시간 어긋날 각오를.'),
+  st:S3([['自分を知っている','何をすれば回復できるかわかっているので、旅で疲れません。','나를 잘 앎','뭘 하면 회복되는지 알아서 여행에서 지치지 않아요.'],['質を見る目','値段だけでなく「本当に心地いいか」で選べる審美眼があります。','질을 보는 눈','가격만이 아니라 ‘정말 편안한가’로 고르는 안목.'],['準備のよさ','人気スパの予約も、ちゃんと前もって押さえてあります。','준비성','인기 스파 예약도 미리미리 잡아 둬요.']]),
+  pf:S3([['費用がかさむ','ひとつひとつの「ご褒美」が積み重なって、予算は軽く超えがち。','비용 증가','하나하나의 ‘선물’이 쌓여서 예산을 가볍게 넘기 쉬워요.'],['街を知らないまま','ホテルとスパの往復で、街の雰囲気をほとんど知らずに帰ることも。','동네를 모른 채','호텔과 스파만 오가다 동네 분위기를 거의 모르고 돌아가기도.'],['スパの選び方','施術内容と料金表示はしっかり確認を。日本語対応の有無も事前に。','스파 고르는 법','시술 내용과 가격 표시는 꼼꼼히 확인. 일본어 응대 여부도 미리.']]),
+  secret:L2('実は、普段はがんばりすぎている人。旅でこれだけ自分を甘やかせるのは、日常でそれだけ踏ん張っている証拠かもしれません。','사실 평소엔 너무 애쓰는 사람. 여행에서 이만큼 나를 챙길 수 있는 건, 일상에서 그만큼 버티고 있다는 증거일지도 몰라요.')},
+ LCPS:{hook:L2('あなたは、韓国の「あったかい床」の価値を本当に知っている人です。安くて、あったかくて、眠れる。チムジルバンは、あなたにとって最高の観光地。羊巻きタオルをかぶった瞬間、旅のスイッチが「オフ」に切り替わります。','당신은 한국의 ‘뜨끈한 바닥’의 가치를 진짜로 아는 사람이에요. 싸고, 따뜻하고, 잘 수 있다. 찜질방은 당신에게 최고의 관광지. 양머리를 쓰는 순간 여행 스위치가 ‘OFF’로 바뀌어요.'),
+  scene:L2('現地では、サウナ → 岩盤浴 → ゆで卵とシッケ → お昼寝、という完璧なルーティン。計画どおりにのんびりするという、ちょっと不思議な才能の持ち主です。気づけば半日が過ぎています。','현지에선 사우나 → 불가마 → 맥반석 계란과 식혜 → 낮잠이라는 완벽한 루틴. 계획대로 느긋해지는, 조금 신기한 재능의 소유자예요. 정신 차리면 반나절이 지나 있어요.'),
+  mate:L2('同行者から見たあなたは「癒やしの達人」。一緒にいると、肩の力が抜けていきます。ただ、あなたの「もうちょっとだけ寝る」に付き合うと、友だちの予定がひとつ消えます。','동행자가 보는 당신은 ‘힐링 달인’. 같이 있으면 어깨 힘이 빠져요. 다만 당신의 ‘조금만 더 잘게’에 맞추다 보면 친구 일정이 하나 사라져요.'),
+  st:S3([['回復上手','短い旅でも、帰るころには来たときより元気です。','회복 능력자','짧은 여행이라도 돌아갈 땐 올 때보다 쌩쌩해요.'],['コスパの天才','お金をかけずに、とことんくつろげます','가성비 천재','적은 돈으로 최대한의 휴식을 얻어요.'],['マイペース','人の旅程に流されず、自分の心地よさを守れます。','마이페이스','남의 일정에 휩쓸리지 않고 내 편안함을 지켜요.']]),
+  pf:S3([['外に出ない','気づけば、チムジルバンとホテルしか行っていない旅に。','밖에 안 나감','정신 차리면 찜질방과 숙소만 간 여행이 되기도.'],['寝すぎ','お昼寝が長引いて、夜の予定に寝ぐせのまま向かうことも。','과수면','낮잠이 길어져서 저녁 일정에 까치머리로 가기도.'],['のぼせ注意','サウナと岩盤浴の往復は、水分補給をしっかりと。','어지럼 주의','사우나와 불가마를 오갈 땐 수분 보충을 꼭.']]),
+  secret:L2('実は、まわりからは「のんびり屋」と思われているけれど、休み方の計画は誰よりも緻密。「ちゃんと休む」ために、ちゃんと準備しているタイプです。','사실 주변에선 ‘느긋한 사람’으로 보지만 쉬는 계획은 누구보다 치밀해요. ‘제대로 쉬기’ 위해 제대로 준비하는 타입이에요.')},
+ LCFY:{hook:L2('あなたは、韓国のデリバリー文化に本気で感動したことがある人です。夜、ホテルの部屋でアプリを開き、チキンとトッポッキとピザを同時に注文。届くまでの30分が、旅でいちばんワクワクする時間かもしれません。','당신은 한국 배달 문화에 진심으로 감동해 본 사람이에요. 밤에 숙소에서 앱을 열고 치킨, 떡볶이, 피자를 동시에 주문. 도착할 때까지의 30분이 여행에서 가장 설레는 시간일지도 몰라요.'),
+  scene:L2('現地では、昼はゆるく出かけて、夜はホテルでパーティー。気分で頼みすぎて床が見えなくなるのも、いつものこと。観光地の写真より、食べ物の写真のほうが圧倒的に多いはずです。','현지에선 낮엔 느슨하게 나갔다가 밤엔 숙소에서 파티. 기분 따라 시키다 바닥이 안 보이는 것도 늘 있는 일. 관광 사진보다 음식 사진이 압도적으로 많을 거예요.'),
+  mate:L2('同行者から見たあなたは「最高のパーティーホスト」。あなたの部屋にはいつもおいしい物があり、自然と人が集まります。ただ、2人分のつもりの注文が、なぜか5人分になりがちです。','동행자가 보는 당신은 ‘최고의 파티 호스트’. 당신 방엔 늘 맛있는 게 있어서 자연스럽게 사람이 모여요. 다만 2인분 생각한 주문이 어쩐지 5인분이 되기 쉬워요.'),
+  st:S3([['楽しみ方の発明家','観光地に行かなくても、旅を最大限に楽しむ方法を知っています。','즐거움 발명가','관광지에 안 가도 여행을 최대로 즐기는 법을 알아요.'],['気前のよさ','「みんなで食べよう」が自然に言える、太っ腹な人。','통 큰 마음','‘다 같이 먹자’가 자연스럽게 나오는 사람.'],['柔軟さ','雨でも疲れていても、ホテルで最高の夜をつくれます。','유연함','비가 와도 피곤해도 숙소에서 최고의 밤을 만들어요.']]),
+  pf:S3([['頼みすぎ','食べきれなかった分を、翌日の朝ごはんにするのが恒例行事。','과다 주문','다 못 먹은 걸 다음 날 아침밥으로 먹는 게 연례행사.'],['外の韓国を見逃す','ホテルの中が楽しすぎて、夜の街を知らずに帰ることも。','바깥 한국을 놓침','숙소 안이 너무 즐거워서 밤거리를 모르고 돌아가기도.'],['アプリの壁','旅行者だと、決済や登録に制限があることも。事前に確認を。','앱의 벽','여행자는 결제나 가입에 제한이 있기도. 미리 확인을.']]),
+  secret:L2('実は、ひとりの時間も大好き。でもそれ以上に「好きな人と、気をつかわずにだらだらする時間」がいちばんのぜいたくだと思っています。','사실 혼자만의 시간도 좋아해요. 하지만 그보다 ‘좋아하는 사람과 눈치 안 보고 늘어지는 시간’이 최고의 사치라고 생각해요.')},
+ LCFS:{hook:L2('あなたは、お金をかけずに幸せになる天才です。予定は天気と気分で決め、夕方になったら漢江へ。コンビニのラーメンとバナナ牛乳を持って、レジ袋をシート代わりに夕焼けを待つ。それだけで「来てよかった」と思えるのが、あなたの強さです。','당신은 돈 안 들이고 행복해지는 천재예요. 일정은 날씨와 기분으로 정하고, 해 질 녘이면 한강으로. 편의점 라면과 바나나우유를 들고 비닐봉지를 돗자리 삼아 노을을 기다려요. 그것만으로 ‘오길 잘했다’고 느끼는 게 당신의 힘이에요.'),
+  scene:L2('現地では、無理に予定を詰めず、気に入った場所に長くいます。公園のベンチ、川沿いの芝生、ふらりと入ったコンビニ。特別なことは何もしていないのに、写真を見返すと、どれも妙にいい顔をしています。','현지에선 억지로 일정을 채우지 않고 마음에 드는 곳에 오래 머물러요. 공원 벤치, 강변 잔디, 훌쩍 들어간 편의점. 특별한 건 아무것도 안 했는데, 사진을 다시 보면 다들 묘하게 좋은 얼굴이에요.'),
+  mate:L2('同行者から見たあなたは「一緒にいてラクな人」。あなたとなら、予定がなくても気まずくなりません。ただ、計画派の友だちは「で、明日どうする？」を3回くらい聞いてくるはずです。','동행자가 보는 당신은 ‘같이 있으면 편한 사람’. 당신과라면 일정이 없어도 어색하지 않아요. 다만 계획파 친구는 ‘그래서 내일 뭐 해?’를 세 번쯤 물어볼 거예요.'),
+  st:S3([['満足のハードルが低い','小さなことで心から喜べるので、旅がいつも成功します。','만족의 문턱이 낮음','작은 것에도 진심으로 기뻐해서 여행이 늘 성공해요.'],['空気を読む力','人のペースを乱さず、そっと場をなごませます。','분위기 읽기','남의 페이스를 흐트러뜨리지 않고 슬며시 분위기를 풀어 줘요.'],['低予算の達人','少ないお金で、誰よりも「旅らしい」時間を過ごせます。','저예산 달인','적은 돈으로 누구보다 ‘여행다운’ 시간을 보내요.']]),
+  pf:S3([['行きたかった場所を逃す','のんびりしすぎて、帰りの飛行機で「あそこ行けばよかった」と思い出すことも。','가고 싶던 곳을 놓침','너무 느긋하다 보니 귀국 비행기에서 ‘거기 갈걸’ 떠올리기도.'],['天気まかせ','雨の日の過ごし方が決まっていないと、ホテルで1日が終わりがち。','날씨 의존','비 오는 날 대안이 없으면 숙소에서 하루가 끝나기 쉬워요.'],['予約が必要な店','人気店は予約なしでは入れないことも。どうしても行きたい店だけは押さえて。','예약 필수 가게','인기 가게는 예약 없이는 못 들어가기도. 꼭 가고 싶은 곳만은 잡아 두세요.']]),
+  secret:L2('実は、まわりが思っているよりずっと観察力がある人。のんびりして見えて、旅の中の小さな変化や人の表情を、誰よりもよく覚えています。','사실 주변 생각보다 훨씬 관찰력이 좋은 사람. 느긋해 보여도 여행 속 작은 변화나 사람들 표정을 누구보다 잘 기억해요.')}
+};
+
+/* 3 spots per type. q = Google Maps search query (Korean). Draft — the JP team finalizes the list. */
+const SP=(ja,ko,dja,dko,q)=>({ja,ko,d:{ja:dja,ko:dko},q:q||ko});
+const SPOTS={
+ TAPY:[SP('KSPO DOME（オリンピック公園）','KSPO DOME (올림픽공원)','大型コンサートの聖地','대형 콘서트의 성지','올림픽공원 KSPO DOME'),SP('HYBE社屋（龍山）','하이브 사옥(용산)','推しの事務所前で記念写真','최애 소속사 앞에서 기념사진','하이브 용산 사옥'),SP('明洞のK\u2011POPアルバムショップ','명동 K\u2011POP 앨범숍','トレカと限定特典を探しに','포카와 한정 특전 찾으러','명동 케이팝 앨범')],
+ TAPS:[SP('弘大・歩きたい通り','홍대 걷고싶은거리','週末の夜は無料のダンスバスキング','주말 밤엔 무료 댄스 버스킹','홍대 걷고싶은거리'),SP('コエックス ピョルマダン図書館','코엑스 별마당도서관','無料で入れる巨大本棚の映えスポット','무료로 즐기는 거대 서가 포토존','별마당도서관'),SP('明洞のK\u2011POPアルバムショップ','명동 K\u2011POP 앨범숍','トレカ交換の仲間に出会える','포카 교환 친구를 만나는 곳','명동 케이팝 앨범')],
+ TAFY:[SP('聖水・ヨンムジャンキル','성수 연무장길','毎週入れ替わるポップアップの聖地','매주 바뀌는 팝업의 성지','성수 연무장길'),SP('ザ・現代ソウル（汝矣島）','더현대 서울','話題のポップアップが集まるデパート','화제의 팝업이 모이는 백화점','더현대 서울'),SP('新沙・カロスキル','신사 가로수길','新ブランドの旗艦店めぐり','신상 브랜드 플래그십 투어','신사동 가로수길')],
+ TAFS:[SP('聖水のポップアップストア','성수 팝업스토어','ノベルティ配布が多いエリア','증정 이벤트가 많은 동네','성수 팝업스토어'),SP('コエックスモール','코엑스몰','イベントブースをはしご','이벤트 부스 투어','코엑스몰'),SP('ロッテワールドモール','롯데월드몰','期間限定イベントの宝庫','기간 한정 이벤트의 보물창고','롯데월드몰')],
+ TCPY:[SP('明洞のパーソナルカラー診断','명동 퍼스널컬러 진단','日本語で受けられるサロンが集まるエリア','일본어 진단 가능한 숍이 모인 곳','명동 퍼스널컬러'),SP('清潭のメイクアップサロン','청담 메이크업샵','アイドル風メイクを体験','아이돌 메이크업 체험','청담 메이크업샵'),SP('弘大のプロフィール写真館','홍대 프로필 사진관','韓国風補正で「盛れる」一枚','한국식 보정으로 인생 사진 한 장','홍대 프로필 사진')],
+ TCPS:[SP('ダイソー（明洞）','다이소 명동','プチプラ韓国コスメの宝庫','가성비 K-코스메 보물창고','다이소 명동역점'),SP('オリーブヤング（明洞）','올리브영 명동','ランキング棚で比較研究','랭킹 진열대로 비교 연구','올리브영 명동'),SP('明洞のコスメ通り','명동 화장품 거리','ロードショップをはしごして比べる','로드숍을 돌며 비교','명동 화장품 거리')],
+ TCFY:[SP('オリーブヤングN 聖水','올리브영N 성수','新ブランドに出会える体験型ストア','신상 브랜드를 만나는 체험형 매장','올리브영N 성수'),SP('オリーブヤング（明洞）','올리브영 명동','免税で買える大型店がそろうエリア','면세 가능한 대형 매장이 모인 곳','올리브영 명동'),SP('新世界免税店（明洞）','신세계면세점 명동','最後の仕上げはここで','마지막 마무리는 여기서','신세계면세점 명동점')],
+ TCFS:[SP('オリーブヤング（明洞）','올리브영 명동','1+1と限定セットを探しに','1+1과 기획세트 찾으러','올리브영 명동'),SP('ダイソー（明洞）','다이소 명동','思わず「この値段でいいの？」と言いたくなるプチプラの宝庫','증정품급 가격','다이소 명동역점'),SP('ロッテマート ソウル駅店','롯데마트 서울역점','まとめ買いのおみやげ天国','대량 구매 기념품 천국','롯데마트 서울역점')],
+ LAPY:[SP('トゥクソム漢江公園','뚝섬한강공원','朝ランの定番コース','아침 러닝 단골 코스','뚝섬한강공원'),SP('馬場洞 畜産市場','마장동 축산물시장','焼肉好きの聖地','고기 좋아하면 성지','마장동 축산물시장'),SP('漢南洞のレストラン街','한남동 맛집','人気店が集まるグルメエリア','인기 맛집이 모인 동네','한남동 맛집')],
+ LAPS:[SP('広蔵市場','광장시장','ユッケとピンデトッで食べ歩き','육회와 빈대떡 먹방 투어','광장시장'),SP('望遠市場','망원시장','安くておいしいローカル市場','싸고 맛있는 로컬 시장','망원시장'),SP('通仁市場','통인시장','昔のお金でおかずを選ぶお弁当','엽전으로 반찬 고르는 도시락','통인시장')],
+ LAFY:[SP('乙支路 ノガリ横丁','을지로 노가리골목','夕方から屋外ビールでにぎわう','저녁부터 야외 맥주로 북적','을지로 노가리골목'),SP('鍾路3街の屋台通り','종로3가 포장마차거리','オレンジ色のテントが並ぶ夜','주황 포장마차가 늘어선 밤','종로3가 포장마차'),SP('清進洞のヘジャンクッ','청진동 해장국','翌朝のしめくくり','다음 날 아침의 마무리','청진동 해장국')],
+ LAFS:[SP('益善洞 韓屋通り','익선동 한옥거리','韓屋カフェが並ぶ迷路のような路地','한옥 카페가 이어진 미로 같은 골목','익선동 한옥거리'),SP('西村（ソチョン）の路地','서촌 골목','小さな店と猫に出会える下町','작은 가게와 고양이를 만나는 동네','서촌'),SP('解放村（ヘバンチョン）','해방촌','坂の上からソウルを一望','언덕 위에서 서울 한눈에','해방촌')],
+ LCPY:[SP('ソウルのホテルスパ','서울 호텔 스파','旅のご褒美に','여행의 선물로','서울 호텔 스파'),SP('韓方スパ','한방 스파','韓方トリートメントでととのう','한방 트리트먼트로 리셋','서울 한방 스파'),SP('清潭のヘッドスパ','청담 헤드스파','頭からほぐれる時間','머리부터 풀리는 시간','청담 헤드스파')],
+ LCPS:[SP('ソウルのチムジルバン','서울 찜질방','シッケとゆで卵で韓国流ととのい','식혜와 맥반석 계란으로 한국식 힐링','서울 찜질방'),SP('明洞の汗蒸幕','명동 한증막','あかすり＋パックで旅の疲れをリセット','때밀이+팩으로 여행 피로 리셋','명동 한증막'),SP('仁寺洞の伝統茶カフェ','인사동 전통찻집','サウナ後は韓方茶でひと休み','사우나 후엔 한방차로 쉬어 가기','인사동 전통찻집')],
+ LCFY:[SP('汝矣島漢江公園','여의도한강공원','デリバリーを受け取れる川辺','배달 받을 수 있는 강변','여의도한강공원'),SP('新堂洞トッポッキタウン','신당동 떡볶이타운','トッポッキの本場','떡볶이의 본고장','신당동 떡볶이타운'),SP('弘大のチキン店','홍대 치킨','ホテルに帰る前にもう一品','숙소 가기 전 한 마리 더','홍대 치킨')],
+ LCFS:[SP('望遠漢江公園','망원한강공원','夕焼けがいちばんきれいな漢江公園','노을이 가장 예쁜 한강공원','망원한강공원'),SP('汝矣島漢江公園','여의도한강공원','コンビニラーメンの定番スポット','한강 라면의 정석','여의도한강공원'),SP('盤浦漢江公園 月光レインボー噴水','반포한강공원 달빛무지개분수','夜の噴水ショーでしめくくり','밤 분수쇼로 마무리','반포한강공원 달빛무지개분수')]
+};
+const AGES=[['10s',{ja:'10代',ko:'10대'}],['20a',{ja:'20代前半',ko:'20대 초반'}],['20b',{ja:'20代後半',ko:'20대 후반'}],['30s',{ja:'30代',ko:'30대'}],['40s',{ja:'40代',ko:'40대'}],['50p',{ja:'50代〜',ko:'50대 이상'}]];
+const GENDERS=[['f',{ja:'女性',ko:'여성'}],['m',{ja:'男性',ko:'남성'}],['x',{ja:'答えない',ko:'응답 안 함'}]];
+const HASHTAG='タビソナ';
+
+/* ===== Japanese phrase-aware line breaking =====
+   Port of BudouX (Copyright 2021 Google LLC, Apache License 2.0, model ja v0.10.4).
+   Inserts <wbr> at phrase boundaries; CSS word-break:keep-all then only breaks there. */
+const BX=(()=>{const M=new Map(Object.entries({ "UW3": { "。": 2927, "の": 1892, "、": 2284, "を": 2561, "に": 1845, "が": 1948, "は": 1984, "と": 1587, "し": 271, "る": 1470, "も": 1601, "な": 1344, "で": 1587, "た": 1186, "い": 987, "く": 1291, "て": 1232, "う": 1103, "へ": 1295, "ら": 785, "や": 1175, "？": 1825, "?": 1907, "っ": -328, "こ": 34, "ぐ": 1295, "ー": -115, "ん": 562, "，": 1899, "ば": 1101, "］": 1183, "り": 562, "か": 1027, "]": 1526, "！": 1800, "お": -586, "ぞ": 1144, "ま": 10, "ッ": -550, "．": 1156, "つ": 651, "空": 725, "ス": -380, "ど": 802, "…": 1480, "イ": -309, "ン": -195, "・": 500, "だ": 610, "方": 471, "「": -625, "）": 1443, "部": 320, "プ": -346, "ご": -383, "あ": 571, "フ": -463, "♪": 1333, "」": 831, "ラ": -86, "☆": 1296, "ず": 901, "電": -404, "京": -315, "大": -272, "ろ": 670, "ア": -308, "手": -74, "日": 337, "ぬ": 884, "０": -345, "す": 643, "々": 969, "以": -306, "笑": 1487, "間": 425, "１": -440, "観": -178, "度": 591, "『": -337, "新": -237, "[": -315, "的": 295, "カ": -103, "ロ": -227, "き": 224, "分": 475, "れ": 234, "む": 812, "じ": 416, "品": 43, "ぁ": 695, "ジ": -61, "せ": 290, "今": 372, "ゃ": 607, "都": -78, "後": 595, "中": 373, "ぶ": 734, "え": 465, "】": 474, "シ": -202, "ド": -178, "変": 324, "〜": 332, "番": 217, "然": 621, "不": -192, "★": 1042, "子": -142, "よ": 187, "ち": 259, "［": -239, "タ": -21, "説": 81, "発": -151, "最": -149, "時": 91, "素": -150, "年": 180, "段": 248, "意": -97, "び": 18, "代": -109, "学": -75, "　": 208, "味": 281, "料": -83, "ニ": -63, "光": -40, "行": -130, "用": -107, "ｏ": -96, "体": 357, "ト": -7, "夜": 538, "作": -86, "皆": 419, "人": 76, "斤": 436, "月": 111, "選": -77, "２": -60, "”": 364, "聞": -63, "：": 131, "前": 152, "外": 74, "昔": 700, "超": 449, "レ": -25, "週": 92, "５": -34, "自": -23, "水": 60, "３": -31, "色": 219, "』": 227, "出": -24, "能": -13, "ビ": -19, "み": 10, "テ": -13, "開": -14, "モ": -19, "バ": -11, "機": -8, "ね": 89, "程": 52, "題": 19 }, "UW4": { "。": -2922, "の": -1829, "に": -1800, "が": -1558, "は": -1613, "、": -2880, "る": -2279, "で": -1294, "と": -1398, "て": -1523, "を": -1805, "っ": -2001, "か": -1270, "り": -1900, "う": -1060, "ま": -821, "し": -919, "た": -813, "い": -677, "お": 416, "な": -905, "ら": -2069, "だ": -1191, "ち": -984, "す": -719, "れ": -1661, "ん": -1845, "き": -881, "そ": 223, "ー": -1266, "や": -634, "」": -2633, "あ": 80, "け": -1608, "も": -1204, "ぞ": -1148, "く": -1282, "ご": 115, "さ": -874, "見": 362, "？": -2258, "め": -1017, "み": -637, "よ": -628, "人": 194, "「": 1150, "私": 801, "ッ": -648, "ぐ": -767, "ン": -592, "[": 1562, "一": 274, "思": 305, "わ": -782, "?": -1832, "合": -827, "じ": -1103, "！": -2093, "，": -1996, "言": 113, "何": 401, "せ": -826, "『": 381, "場": 131, "行": 159, "え": -921, "今": 499, "』": -2280, "時": 151, "食": 116, "広": 186, "京": 116, "・": -730, "ろ": -1233, "日": 91, "．": -1415, "空": 437, "へ": -656, "ば": -1177, "つ": -610, "…": -1457, "べ": -1266, "]": -968, "１": 526, "効": 165, "大": 150, "サ": 81, "ル": -258, "リ": -278, "エ": 110, "び": -776, "特": 505, "使": 548, "当": 94, "ね": -1134, "（": 1297, "煙": 1201, "綺": 1248, "ゆ": -455, "方": -170, "ず": -945, "気": 102, "ど": -493, "ぶ": -833, "携": 129, "自": 280, "２": 320, "［": 923, "ぁ": -815, "ゃ": -1080, "最": 278, "］": -415, "来": 55, "帯": -257, "ょ": -821, "フ": -181, "間": -296, "笑": -1461, "ス": -53, "）": -1557, "有": 269, "新": 130, "こ": -225, "タ": -78, "良": 26, "ぎ": -912, "用": -291, "ぜ": -824, "む": -488, "☆": -806, "制": 351, "続": -263, "カ": 102, "♪": -1027, "能": -219, "ざ": -431, "メ": 37, "表": 152, "３": 243, "多": 356, "手": 66, "〜": -835, "イ": -59, "ュ": -196, "公": 161, "操": 53, "ほ": -135, "無": 211, "書": 273, "的": -273, "０": -120, "デ": 120, "次": 54, "げ": -452, "取": -302, "不": 302, "ロ": -78, "(": 401, "友": 77, "僕": 301, "づ": -538, "【": 369, "　": -696, "小": 245, "切": -192, "回": -380, "換": -240, "二": 437, "込": -347, "バ": 93, "ぬ": -171, "楽": 174, "本": -25, "ｏ": -170, "水": 124, "ぼ": -350, "街": 232, "少": 103, "”": -928, "品": -114, "機": -40, "ク": -35, "ト": -61, "動": -15, "入": 55, "代": -128, "レ": -40, "コ": 41, "海": 165, "★": -456, "夏": 213, "Ｓ": -50, "東": 408, "年": -104, "ニ": -67, "券": -249, "美": 119, "通": -78, "話": 105, "前": -43, "祭": 328, "参": 226, "返": -112, "聞": 85, "真": -116, "ビ": -60, "ふ": -117, "四": 193, "住": 70, "全": 49, "実": 46, "＾": -199, "ぱ": -126, "ぃ": -128, "彼": 43, "グ": -22, "高": 32, "姿": 23, "誰": 136, "ド": -33, "立": -84, "情": -16, "店": 24, "臭": 348, "式": -76, "態": -24, "安": 54, "ひ": 50, "例": 76, "作": -21, "肌": 5, "心": 8, "旅": 11, "移": -17, "足": 19, "道": 5, "物": -13, "甘": 11, "三": 5, "度": -5, "週": -2 }, "UW5": { "。": -674, "、": -346, "な": -317, "は": -338, "に": -273, "う": 172, "っ": 529, "そ": -622, "と": -277, "で": -291, "き": 368, "を": -234, "る": 172, "ま": -20, "す": -277, "え": 248, "い": 160, "の": -249, "べ": 878, "ラ": 186, "じ": 320, "こ": 50, "動": 712, "れ": 204, "も": -129, "た": 4, "・": -282, "し": -123, "く": 140, "め": 184, "さ": -135, "」": -340, "供": 204, "ル": -252, "あ": -213, "か": 69, "帯": 89, "力": 138, "つ": 443, "能": 6, "ト": -131, "ン": -77, "へ": -322, "上": -301, "器": -87, "日": 204, "思": -109, "が": -177, "ぼ": 484, "ぶ": 48, "ざ": 179, "り": 94, "ん": 407, "だ": -93, "よ": -152, "け": -58, "］": -114, "わ": 266, "ず": 293, "ち": 227, "回": 299, "年": 381, "[": -131, "！": -144, "．": -205, "ス": -67, "当": 218, "都": 26, "て": 84, "利": 347, "イ": 76, "広": -173, "ろ": -74, "的": -90, "び": 271, "ュ": -88, "丈": 295, "葉": 122, "大": -67, "ら": 70, "電": -48, "景": 148, "所": 11, "１": -88, "言": -119, "開": 103, "ど": -42, "寺": -105, "本": 122, "革": -245, "体": -384, "ぎ": 139, "券": -65, "…": -60, "作": 102, "有": -42, "む": 173, "ね": -53, "版": -43, "先": -252, "要": 29, "一": -30, "グ": -23, "合": 23, "々": 52, "改": -54, "バ": -33, "？": -30, "使": -83, "２": -51, "軽": 28, "行": -34, "期": 33, "面": 21, "ロ": 10, "明": 21, "法": -16, "ャ": 3, "テ": -3 }, "UW2": { "。": -529, "の": -310, "を": -850, "、": -537, "し": 117, "に": -356, "か": 24, "も": -359, "が": -288, "と": -399, "っ": 90, "で": -342, "れ": 33, "そ": -238, "よ": -29, "お": -471, "ぞ": -455, "て": -290, "以": 1113, "す": 189, "ま": 164, "人": 186, "さ": 308, "」": 102, "つ": -182, "だ": 162, "あ": -130, "め": 66, "う": -203, "見": -170, "手": 459, "く": -253, "少": 316, "は": -346, "全": 550, "一": 525, "解": 349, "な": -223, "き": -23, "け": 99, "い": -42, "特": 271, "法": 547, "ど": -153, "良": 148, "結": 1019, "食": 125, "ゆ": 379, "ラ": -135, "毎": 772, "随": 940, "ひ": -1043, "ほ": 259, "イ": -69, "境": -203, "り": -80, "る": -136, "同": 395, "言": -95, "ん": 82, "ぱ": 110, "た": -84, "場": 96, "取": -187, "作": -110, "子": -5, "わ": 82, "や": -180, "多": 241, "大": 130, "能": 139, "ぜ": 424, "？": -206, "知": -114, "話": 3, "目": -169, "題": 123, "デ": -143, "「": -94, "サ": -137, "ぐ": -136, "］": -170, "ば": -94, "ご": -83, "ね": 197, "関": 739, "ー": 94, "グ": -101, "新": -41, "Ｐ": -392, "０": 95, "１": 83, "]": -133, "落": -328, "＾": 278, "本": 215, "?": -123, "２": -105, "，": -126, "先": 226, "［": -21, "ジ": -67, "み": -31, "味": 113, "和": 169, "生": 118, "乗": -147, "せ": 16, "素": -204, "家": 48, "立": -218, "シ": -85, "世": -73, "水": 124, "[": -2, "『": -102, "前": 49, "ぶ": 2, "ケ": -95, "電": 95, "我": -207, "残": 150, "券": -100, "今": 12, "百": -106, "車": 72, "増": -88, "振": -80, "案": 109, "用": -31, "プ": -26, "直": 161, "三": 80, "ろ": -30, "バ": 72, "冷": -23, "着": -15, "早": 94, "空": -11, "実": 50, "５": -45, "げ": 42, "並": 27, "追": -48, "高": 10, "変": -5, "フ": -2 }, "UW1": { "い": -85, "に": -142, "で": -123, "な": -111, "つ": 209, "。": -25, "は": -65, "り": -105, "と": 36, "が": -106, "こ": 42, "そ": 48, "ど": 124, "う": 21, "し": -28, "見": 88, "る": -1, "だ": -98, "大": 155, "て": 68, "の": 6, "上": -86, "お": 16, "ん": 94, "十": -92, "た": -31, "か": -72, "水": 46, "知": 39, "へ": -23, "ッ": 196, "始": 130, "プ": -268, "っ": 87, "作": 27, "く": 44, "［": -171, "タ": 26, "小": 264, "ろ": 134, "新": 119, "も": 10, "．": -185, "「": -111, "『": -146, "積": -242, "イ": -100, "や": -90, "行": -39, "京": -118, "メ": 167, "ス": -54, "ち": 80, "バ": 110, "０": 43, "間": 106, "撮": -96, "え": -53, "れ": 36, "何": 93, "壊": -117, "自": 114, "ざ": 280, "ば": -43, "、": -18, "人": -30, "少": -46, "ら": 11, "豊": 68, "時": -42, "基": -99, "ー": 5, "認": -98, "取": 47, "使": -37, "ケ": -28, "」": -30, "機": 18, "書": -13, "生": -21, "オ": 37, "色": 13, "す": 6, "]": -18, "話": -6, "面": -14 }, "UW6": { "。": -92, "の": 62, "が": 120, "な": 120, "さ": 360, "を": 41, "し": 188, "で": 50, "は": 97, "う": 54, "、": -16, "て": -15, "や": 267, "に": 103, "り": 221, "せ": -166, "み": 265, "あ": -69, "る": 97, "い": 115, "ど": 175, "」": -95, "つ": 238, "ー": -64, "ぱ": 446, "と": 23, "っ": 193, "お": -114, "も": 39, "グ": 138, "性": 12, "ビ": 250, "コ": 64, "か": 132, "ま": 176, "め": 252, "場": -184, "付": 43, "け": -31, "く": 87, "供": -338, "人": -34, "画": 233, "ク": -139, "ン": -63, "的": 123, "ュ": 118, "ぐ": 21, "わ": 139, "ん": 138, "タ": 93, "０": 306, "・": -83, "れ": 66, "遊": -228, "ば": 123, "空": 301, "通": -52, "ろ": 102, "日": 98, "そ": 63, "寺": 186, "ス": 15, "学": -157, "見": -41, "電": 137, "最": -121, "気": 165, "地": 163, "じ": 165, "レ": 61, "出": 161, "ア": -32, "言": -138, "ず": -135, "ょ": -75, "シ": -43, "む": 73, "こ": 12, "す": 4, "カ": 42, "ル": 41, "パ": -70, "広": -47, "込": 58, "返": 81, "公": -17, "ピ": 124, "ら": 10, "，": 19, "よ": 8, "：": 131, "ゃ": -21, "水": 68, "だ": -6, "Ｓ": -5, "合": 13, "来": -5, "ち": 2 }, "BW2": { "とこ": -712, "ない": -1317, "とい": 124, "せく": 2468, "とお": -1191, "です": -1081, "てい": -618, "へよ": 1276, "ので": -547, "であ": -1441, "いよ": -1011, "たと": 361, "のみ": -1006, "うご": 674, "たい": -932, "など": -902, "てお": -1002, "にも": -637, "でも": -695, "るよ": -358, "たま": -658, "くな": -747, "いた": -619, "てく": -532, "、と": -465, "でき": -833, "はじ": -954, "には": -393, "とめ": -230, "徴エ": 986, "本イ": 1172, "でし": -731, "うど": -807, "もつ": -209, "帯電": -292, "やす": -668, "のが": -426, "いま": -361, "い合": -356, "なく": -294, "いと": -335, "くだ": -596, "なか": -196, "こそ": -491, "らゆ": -545, "いい": -388, "び上": 1040, "うや": -351, "う映": 519, "とも": -304, "たち": -343, "いも": 369, "てき": -729, "らな": -116, "のも": -453, "てみ": -738, "のは": -396, "るで": -56, "の前": -649, "てあ": -945, "がし": 177, "くし": -257, "い日": 238, "どこ": -492, "もあ": -179, "うこ": -32, "もし": -274, "のい": 111, "ると": -178, "ても": -267, "のか": -205, "すご": -657, "のだ": -210, "ども": -366, "かな": -244, "く来": 17, "もう": -266, "とか": -409, "なぁ": -332, "いつ": -112, "かし": -202, "とき": -285, "いな": -242, "て行": -1103, "でな": -514, "ただ": -399, "はい": -245, "たよ": -193, "な場": 150, "るな": -278, "そこ": -715, "たも": 140, "なあ": -878, "はず": -388, "いし": -363, "しい": -183, "がっ": -241, "てた": -150, "した": -145, "へと": -138, "はあ": -236, "てこ": -72, "では": -200, "にし": -106, "ばな": -91, "りし": 72, "るし": -199, "らい": -134, "たな": -152, "とは": -148, "係な": 503, "たし": -199, "て欲": -457, "。と": 90, "るか": -98, "てや": -153, "つぶ": -56, "夏休": -51, "りな": 203, "の方": 54, "いで": -88, "りも": -73, "うい": -94, "日本": -151, "ぶつ": -71, "なお": -215, "のご": -494, "たさ": -47, "い状": 46, "人い": 704, "日和": -112, "・・": -82, "なし": -92, "識こ": 44, "のよ": -19, "いわ": -49, "とう": -13, "」で": 282, "つい": -47, "れた": -28, "とと": -50, "、な": -60, "．５": -245, "にぎ": -78, "．９": -208, "て来": -192, "でい": -18, "。笑": -155, "がの": 32, "．ま": 28, "んど": -2 }, "BW1": { "しい": 547, "から": 721, "ない": 579, "んに": -500, "いう": 262, "よう": -377, "もは": -1403, "はや": 94, "れた": 433, "こそ": 1261, "まま": 1051, "こと": -614, "して": -81, "つな": -732, "」と": 95, "その": -392, "のみ": 1390, "たい": 337, "白い": 697, "るの": -448, "ても": 250, "少し": 730, "まも": -1322, "のは": 361, "やく": 435, "かも": -671, "とか": 674, "たら": 548, "たと": -552, "った": 71, "なぞ": -998, "この": -461, "全部": 388, "うぞ": 83, "では": -155, "まと": -834, "には": 135, "んだ": 339, "でも": 242, "んな": 154, "うな": 174, "ちが": -364, "とが": -596, "晶の": 1360, "たの": -464, "がと": -435, "以上": 317, "なら": 638, "最近": 1078, "ると": 5, "んで": -224, "だん": 115, "より": 819, "もう": 666, "もの": -266, "。・": 1203, "いと": -155, "くれ": 673, "思い": -808, "うに": -45, "おで": -1153, "よく": 375, "かし": 522, "にも": 298, "知ら": -164, "青い": 240, "めて": 80, "れて": -174, "手順": 449, "ぞな": -79, "同じ": 340, "だけ": 488, "いの": -157, "すの": -260, "まだ": 262, "きた": 229, "すい": 44, "いい": -136, "使い": -566, "まり": 244, "けど": 436, "敵な": 298, "ただ": 416, "なぐ": 401, "した": 131, "なく": 235, "とう": 60, "が、": 407, "りと": 398, "いな": -82, "なぜ": 1021, "くて": 333, "人が": 107, "とに": -163, "言い": -426, "れが": -307, "買い": -598, "問い": -314, "の間": 718, "とき": 826, "舞う": 446, "いで": -477, "すが": -137, "など": 488, "のが": 266, "んて": 222, "やら": 462, "た．": 408, "ので": 98, "えば": 232, "ては": -175, "利な": 188, "的な": 141, "は、": 203, "ぱり": 323, "もし": 638, "とで": 199, "しず": -349, "取り": -196, "こう": -154, "うや": -118, "現在": 497, "とも": -54, "大変": 106, "ほぼ": 386, "いた": 107, "待ち": -313, "との": 97, "の後": 497, "ここ": 402, "うか": 176, "空き": -161, "安に": -537, "、と": 79, "てい": -110, "一番": 64, "使う": 175, "とは": -98, "あー": 942, "普段": 309, "いも": -343, "るに": -86, "きな": 65, "うと": -102, "Ｈ．": -249, "橋に": 51, "、今": 327, "べき": 568, "まあ": 213, "とい": -36, "で、": 72, "い」": 167, "か、": -116, "上に": 30, "い、": -24, "つぶ": -136, "てる": 88, "ちら": -147, "らな": -208, "＾＾": 103, "しか": 22, "たり": 71, "ため": 382, "ぶん": 332, "のも": 50, "！！": 37, "める": -23, "何か": 47, "なか": 72, "持て": -230, "是非": 365, "ころ": 190, "世の": -521, "作り": -41, "法的": 79, "と、": 22, "さり": 105, "わけ": 395, "気が": 36, "てた": 70, "いし": 44, "０円": 49, "ねー": 248, "りは": -124, "すら": 60, "ゃあ": 174, "えて": -23, "せん": 37, "んか": 24, "ぜひ": 58, "落と": -51, "じる": -27, "かが": -30, "持つ": 46, "神社": 71, "はも": -8, "三回": 38, "だし": 52, "まる": -16, "悪い": 14, "りに": 3 }, "TW1": { "よいよ": 1544, "もはや": 795, "ありが": -1018, "をもつ": 777, "またま": 1598, "こんに": -344, "で見る": -1324, "という": 108, "んどん": 730, "おって": 1407, "できる": 168, "が良い": 319, "ました": -543, "ふだん": 938, "甘えが": -642, "だんど": -807, "十分に": -359, "ていく": 418, "すきと": -1297, "ような": 446, "・・・": 596, "かなり": 1001, "。夕方": 541, "やはり": 916, "ことも": -211, "しかし": 451, "ながら": 577, "かなか": 402, "たちの": 64, "もなく": 117, "困った": 555, "ょっと": -146, "でかけ": -197, "とんど": 608, "やすい": 84, "なんと": -462, "持って": -346, "ょうど": 485, "入れる": 242, "つなぐ": 5, "っかり": 415, "と思う": 155, "ていて": 219, "ければ": -49, "に人が": 230, "かった": -25, "以上に": 82, "『いい": -231, "そして": 195, "として": 96, "なって": -68, "たまた": -143, "くらい": 79, "ういう": 275, "すごく": 215, "のおも": -181, "おけば": 120, "その時": 612, "、それ": 409, "始まる": 32, "ろいろ": 127, "っぱり": 2, "した．": 157, "ない、": -233, "くては": -93, "ちろん": 170, "だって": 140, "ままに": 78, "メール": 8, "ように": -49, "らしき": 116, "にして": -23, "くさん": 55, "ひとつ": 77, "ろそろ": 62, "あまり": 27, "まるで": 24, "色から": 11, "感じる": -11, "。そう": 5, "用する": 3 }, "TW2": { "いとこ": -1284, "してお": -716, "ちがう": -836, "ではな": -796, "分にあ": -1150, "そのま": -612, "まもな": -9, "うにな": -488, "どんど": -359, "気に入": -1867, "かもし": -118, "んでい": -798, "からし": 360, "まるで": -346, "とがあ": -599, "からな": -431, "そもそ": -986, "ではあ": -863, "ともあ": -408, "その後": -610, "をもつ": -128, "れるこ": 252, "でもあ": -714, "とにな": -246, "目の前": -321, "ようや": -147, "でもな": -444, "あるこ": 288, "しかな": 346, "とがで": -255, "てもい": -496, "らと言": -764, "ものす": -729, "ってこ": -148, "るにつ": -371, "いてあ": -123, "いい感": -338, "女の子": -760, "全くな": 232, "してい": -26, "うとし": -39, "という": -21, "ような": -16, "までに": -21, "なるほ": -79, "したこ": -16, "にはな": 14 }, "BW3": { "こと": 458, "ちは": -231, "いい": 375, "もの": 1421, "いう": 246, "その": 816, "して": 200, "はじ": 1178, "でき": 474, "おで": 249, "ある": -150, "なる": 251, "とき": 1059, "これ": 1033, "なっ": -192, "まと": 958, "まま": -89, "この": 991, "うま": 1424, "そう": -890, "受け": 369, "とい": -386, "分か": 603, "上が": 318, "ちょ": 864, "当日": 1141, "おり": -485, "子供": 149, "そこ": 246, "ゆる": -85, "機器": -976, "さん": -835, "ころ": -230, "もら": 1252, "かっ": -406, "なん": 99, "ぞう": 542, "たま": 487, "こそ": -411, "とて": 1133, "かな": 193, "携帯": 21, "つな": 695, "つぶ": 237, "より": -513, "ぞな": -144, "・・": -715, "ため": 592, "とっ": 501, "なら": -190, "もう": 1008, "でも": 555, "知る": 21, "メー": 175, "しい": -368, "さい": -298, "と思": -257, "すぐ": 706, "さあ": 497, "よく": 478, "かか": 650, "まも": 371, "です": -221, "から": -298, "よう": -124, "まし": -213, "いろ": 157, "かけ": 750, "こぼ": 252, "つい": 269, "すか": -215, "電話": -67, "いて": -133, "まだ": 321, "とり": 661, "みた": -370, "それ": 150, "まぁ": 611, "かも": -203, "した": 347, "いか": 338, "すご": 747, "なか": 80, "始ま": 48, "どこ": 386, "難し": 147, "とつ": -225, "日が": 213, "わか": 333, "はま": 422, "あと": 559, "がん": 586, "だけ": -176, "もん": 187, "ただ": 235, "出来": -367, "すき": 194, "アプ": 49, "うち": 121, "けれ": -163, "だろ": -315, "最近": 238, "入れ": 110, "もと": 410, "だい": 248, "物語": 89, "きる": -225, "問題": 172, "なに": 252, "みん": 203, "ます": -99, "もっ": 276, "大会": -130, "変え": 386, "友人": 90, "始め": -143, "で、": 198, "しゃ": 157, "まで": -186, "きま": -106, "頃で": -322, "入場": 127, "べき": -92, "書い": 196, "面白": 78, "だし": 136, "はる": 337, "ずっ": 184, "ませ": -89, "とこ": 86, "かわ": 88, "手に": 51, "ごと": -247, "つけ": 111, "以上": -58, "いた": -43, "ない": 44, "歩く": 74, "何で": 73, "いま": 71, "そく": -365, "考え": 54, "うれ": 109, "よし": 95, "こだ": 47, "しく": -76, "どい": -31, "なく": 31, "いつ": 15, "など": -52, "ええ": 164, "持っ": 63, "のっ": 39, "使っ": 24, "あふ": 178, "ルー": 27, "にぎ": 192, "ちろ": -55, "みろ": 185, "もつ": 61, "通り": -40, "あて": 48, "ここ": 21, "ほど": -3, "祭り": 28, "そし": 34, "渡る": -9, "まさ": 2, "もい": -2, "あっ": 2 }, "TW4": { "ありが": 1289, "なぞな": 1249, "ような": -883, "もはや": 1262, "ところ": 1583, "ちがう": 1001, "ように": -642, "いよい": 590, "ある。": -134, "どのよ": 2005, "可能性": 1318, "とおり": 898, "ようや": 651, "ことが": -636, "プログ": 742, "いっぱ": 955, "くらい": 861, "かなり": 937, "できた": 907, "ことに": -678, "ありま": -431, "ことで": 163, "して人": -716, "しかし": 970, "おりに": -190, "わけで": -291, "ことも": -579, "そのま": 346, "うどん": 792, "サービ": 55, "いけな": -318, "そうで": -375, "した。": -399, "ようで": -381, "してお": 277, "おりま": 759, "かった": -236, "いろい": 679, "こと。": 204, "いって": -270, "ないと": 196, "したお": -228, "なんと": 531, "ことを": 122, "だった": -479, "どんど": 312, "ことは": -205, "はじま": 30, "これは": 281, "なんて": -411, "なかな": 209, "制度に": 183, "あるい": -1252, "いくさ": -192, "ひとつ": 445, "ない。": 59, "いえば": 260, "やって": 86, "みんな": 13, "メール": 26, "すきと": 126, "なんか": 131, "しゃべ": 718, "京都に": 156, "なくな": 65, "いかな": 65, "まって": -125, "はまっ": 109, "いまし": -114, "しない": 80, "よりは": -73, "とこが": 262, "きれい": 31, "さらに": 88, "だって": 80, "おいし": 27, "かわい": 45, "みたい": -27, "手に入": 16, "なんで": -6, "できる": -2 }, "TW3": { "のよう": -655, "という": 390, "ている": -712, "のまま": -57, "の本は": -861, "へよう": 15, "とした": -519, "になっ": -251, "てしま": -665, "らない": -473, "ること": -169, "もしれ": -4, "のよい": 292, "る方は": -599, "ところ": -217, "くして": -457, "として": 113, "ばいい": -593, "すこと": 283, "てほし": -663, "であっ": -561, "ていう": 437, "、そし": -1771, "ういう": -260, "ていく": -117, "である": -325, "と言っ": -593, "はまっ": -541, "と同時": -711, "があっ": 360, "、また": -382, "はない": -123, "てない": -178, "くなっ": -65, "にしか": -180, "、ある": -184, "帯電話": -2, "ておき": -278, "ばなら": -32, "はいえ": -118, "もある": -71, "たこと": -34, "にでも": -167, "といい": -216, "になら": 62, "となっ": 19, "たそう": -64, "もしか": -234, "もまた": -44, "るそう": -27, "かどう": -22, "りした": 8, "にして": -6, "もいい": -14, "の先に": -22 } }).map(([k,v])=>[k,new Map(Object.entries(v))]));
+ const base=-0.5*[...M.values()].flatMap(g=>[...g.values()]).reduce((a,b)=>a+b,0);
+ const g=(m,k)=>(M.get(m)&&M.get(m).get(k))||0;
+ return s=>{const c=Array.from(s),out=[];let off=0;
+  for(let i=1;i<c.length;i++){off+=c[i-1].length;let sc=base;
+   if(i>2){sc+=g('UW1',c[i-3])+g('TW1',c[i-3]+c[i-2]+c[i-1]);}
+   if(i>1){sc+=g('UW2',c[i-2])+g('BW1',c[i-2]+c[i-1])+g('TW2',c[i-2]+c[i-1]+c[i]);}
+   sc+=g('UW3',c[i-1])+g('UW4',c[i])+g('BW2',c[i-1]+c[i]);
+   if(i+1<c.length){sc+=g('UW5',c[i+1])+g('BW3',c[i]+c[i+1])+g('TW3',c[i-1]+c[i]+c[i+1]);}
+   if(i+2<c.length){sc+=g('UW6',c[i+2])+g('TW4',c[i]+c[i+1]+c[i+2]);}
+   if(sc>0)out.push(off);}
+  return out;};})();
+const JA_RE=/[\u3040-\u30ff\u3400-\u9fff]/;
+function phraseWrap(root){if(!root||S.lang!=='ja')return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.data.length>2&&JA_RE.test(n.data)&&!n.parentElement.closest('script,style,pre,.cd,.badge,.nm,.rcard h1,.fn')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
+ const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+ for(const n of nodes){const s=n.data,b=BX(s);if(!b.length)continue;const f=document.createDocumentFragment();let st=0;
+  for(const x of b){f.append(s.slice(st,x),document.createElement('wbr'));st=x;}f.append(s.slice(st));n.replaceWith(f);}}
+
+/* ===== state ===== */
+const S={lang:'ja',view:'land',age:null,gender:null,ans:[],qi:0,type:null,cnt:null,friend:null,peek:null,browse:false,events:[],img:null};
+let LANGPREF='ja';try{const v=localStorage.getItem('kt-lang');if(v==='ko'||v==='ja')LANGPREF=v;}catch(e){}
+const t=o=>typeof o==='string'?o:(o[S.lang]??o.ja);
+const T2=(ja,ko)=>S.lang==='ko'?ko:ja;
+const nm=k=>t(TYPES[k].name);
+/* Preferred break points for long Japanese type names ('|' → <wbr>), used only where the name is shown as text. */
+const NB={TAPY:'遠征勢',TAPS:'弾丸渡韓|マスター',TAFY:'限定品|ジャンキー',TAFS:'タダ活の鬼',TCPY:'垢抜け|課金勢',TCPS:'プチプラ|成分オタク',TCFY:'コスメ|爆買い王',TCFS:'1+1探偵',LAPY:'食い倒れ|隊長',LAPS:'市場メシの|達人',LAFY:'ポチャ|はしご番長',LAFS:'路地裏|さすらい人',LCPY:'ととのい|貴族',LCPS:'チムジルバン|の主',LCFY:'チキン|召喚士',LCFS:'漢江|ラーメン族'};
+const nmH=k=>S.lang==='ja'?NB[k].split('|').join('<wbr>'):nm(k).replace(/ (\S+)$/,'&nbsp;$1');
+function log(ev,data={}){if(S.pv)return;S.events.push({ev,at:new Date().toISOString(),...data});const p=document.getElementById('evlog');if(p)p.textContent=JSON.stringify(S.events,null,1);track(ev,data);}
+/* ===== data sink =====
+   SINK is empty in the artifact (nothing leaves the browser) and is filled in by the deploy build
+   with the Google Apps Script web-app URL. One row per finished quiz ("result"), plus small "event" rows
+   (start, page drop-off, share, banner click, friend-link arrival). No name, email or IP is sent. */
+const SINK="https://script.google.com/macros/s/AKfycbxdOD68fxenKuIfGg2Syw3sAYlVmWi0wRIBDuWpGByZI2cwUE67O3xNBzPueYm9HR1GsQ/exec";
+const rid=()=>{try{return crypto.randomUUID()}catch(e){return Date.now().toString(36)+Math.random().toString(36).slice(2,10)}};
+let BID='';try{BID=localStorage.getItem('tbs-bid')||'';if(!BID){BID=rid();localStorage.setItem('tbs-bid',BID);}}catch(e){}
+const QP=new URLSearchParams(location.search);
+const refHost=()=>{let r=document.referrer;try{const x=sessionStorage.getItem('tbs-ref');if(x!==null){r=x;sessionStorage.removeItem('tbs-ref');}}catch(e){}
+ try{const h=new URL(r).hostname;return h===location.hostname?'':h}catch(e){return ''}};
+const CTX={sid:rid(),test:QP.has('test')?1:0,src:QP.get('utm_source')||refHost(),med:QP.get('utm_medium')||'',camp:QP.get('utm_campaign')||'',
+ dev:/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'mobile':'pc',via:'direct',friend:'',t0:0,page:0,sent:-1,done:true};
+function send(kind,d){if(!SINK||S.pv)return;
+ const body=JSON.stringify({kind,sid:CTX.sid,bid:BID,test:CTX.test,via:CTX.via,friend:CTX.friend,src:CTX.src,med:CTX.med,camp:CTX.camp,dev:CTX.dev,age:S.age||'',gender:S.gender||'',...d});
+ try{if(navigator.sendBeacon&&navigator.sendBeacon(SINK,new Blob([body],{type:'text/plain;charset=UTF-8'})))return;}catch(e){}
+ try{fetch(SINK,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=UTF-8'},body});}catch(e){}}
+function track(ev,d){
+ if(ev==='friend_arrival'){CTX.via='friend';CTX.friend=d.friend;send('event',{ev,type:'',detail:d.friend});}
+ else if(ev==='profile'){CTX.sid=rid();CTX.t0=Date.now();CTX.page=0;CTX.sent=-1;CTX.done=false;send('event',{ev:'start',type:'',detail:''});}
+ else if(ev==='page_done'){CTX.page=d.page;}
+ else if(ev==='complete'){CTX.done=true;let n=1;try{n=(+localStorage.getItem('tbs-runs')||0)+1;localStorage.setItem('tbs-runs',n);}catch(e){}
+  send('result',{type:d.type,ans:d.answers,cnt:S.cnt.join(''),sec:Math.round((Date.now()-CTX.t0)/1000),run:n});}
+ else if(ev==='share'){send('event',{ev,type:S.type||'',detail:d.ch});}
+ else if(ev==='ad_click'){send('event',{ev,type:S.type||'',detail:d.slot});}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden'||CTX.done||CTX.sent===CTX.page)return;
+ CTX.sent=CTX.page;send('event',{ev:'dropout',type:'',detail:String(CTX.page)});});
+const src=(k,s)=>`img/${k.toLowerCase()}${s?'-s':''}.webp`;
+function tc(k,act='',extra=''){const tag=act?'button':'span';return `<${tag} class="tc ${extra}" style="--c:${TYPES[k].color}" ${act?`data-act="${act}" data-k="${k}"`:''}><img src="${src(k,1)}" alt="" loading="lazy"><span class="cap"><span class="cd">${k}</span><span class="nm">${nmH(k)}</span></span></${tag}>`;}
+const stk=(k,extra='')=>`<span class="stk ${extra}"><img src="${src(k)}" alt="${k} ${nm(k)}"></span>`;
+const dot=k=>`<span style="--c:${TYPES[k].color}">${k}</span>`;
+const IC={x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.7 8 10.6h-6.3l-4.9-6.4-5.6 6.4H2.2l7.3-8.3L1.8 3h6.4l4.4 5.9L17.8 3Zm-1.1 16.4h1.7L7.4 4.7H5.6l11.1 14.7Z"/></svg>',
+ line:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s5.9-3.5 8-6C21.4 14.3 22 12.7 22 11c0-4.4-4.5-8-10-8Z"/></svg>',
+ link:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+ img:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="2" fill="currentColor"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+ pin:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z"/></svg>'};
+
+/* ===== scoring ===== */
+function score(){const cnt=[0,0,0,0];S.ans.forEach((v,i)=>{if(v==='a')cnt[QS[i].ax]++;});
+ return {key:AXES.map((A,i)=>cnt[i]>=3?A.a:A.b).join(''),cnt};}
+/* Compatibility: 60 base + same destination taste (T/L) 10 + same wallet (Y/S) 12 + same stamina (A/C) 8 + planner×flow pair (P≠F) 8.
+   → best mate = flip P/F only (98), rival = flip T, A, Y but same P/F (60): "both stubborn, wanting opposite things". */
+const WHY=[
+ {good:{ja:'行きたい場所が同じ',ko:'가고 싶은 곳이 같다'},bad:{ja:'行きたい場所が分かれがち',ko:'행선지에서 갈리기 쉽다'}},
+ {good:{ja:'歩くペースが合う',ko:'체력 페이스가 같다'},bad:{ja:'歩くペースが合わない',ko:'걷는 속도가 안 맞는다'}},
+ {good:{ja:'ひとりが予定を立てて、もうひとりが寄り道を提案',ko:'계획 담당과 즉흥 담당으로 역할 분담'},badP:{ja:'ふたりとも計画派で主導権争い',ko:'둘 다 계획파라 주도권 다툼'},badF:{ja:'ふたりとも無計画で迷子',ko:'둘 다 무계획이라 길을 잃는다'}},
+ {good:{ja:'お金の感覚が同じ',ko:'돈 쓰는 감각이 같다'},bad:{ja:'お金の使い方でもめがち',ko:'돈 쓰는 방식으로 다투기 쉽다'}}];
+function compat(a,b){const s=[a[0]===b[0],a[1]===b[1],a[2]!==b[2],a[3]===b[3]];
+ const p=a===b?90:60+(s[0]?10:0)+(s[1]?8:0)+(s[2]?8:0)+(s[3]?12:0);
+ const good=[],bad=[];s.forEach((ok,i)=>{if(ok)good.push(t(WHY[i].good));else bad.push(t(i===2?(a[2]==='P'?WHY[2].badP:WHY[2].badF):WHY[i].bad));});
+ const title=a===b?{ja:'似た者同士',ko:'닮은꼴'}:p>=95?{ja:'運命の旅仲間',ko:'운명의 여행 메이트'}:p>=85?{ja:'最高の旅仲間',ko:'최고의 여행 메이트'}:p>=75?{ja:'いいコンビ',ko:'좋은 콤비'}:p>=66?{ja:'歩み寄りが大事',ko:'서로 양보가 중요'}:{ja:'正反対コンビ',ko:'정반대 콤비'};
+ return {p,title,good,bad};}
+const flip=(k,idx)=>k.split('').map((c,i)=>idx.includes(i)?(c===AXES[i].a?AXES[i].b:AXES[i].a):c).join('');
+const bestOf=k=>flip(k,[2]), rivalOf=k=>flip(k,[0,1,3]);
+const baseURL=()=>location.href.split('#')[0];
+const shareURL=k=>location.origin+'/r/'+k.toLowerCase();
+const mapURL=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+
+/* ===== views ===== */
+const app=document.getElementById('app');
+function bar(brand=true){return `<div class="bar"><b>${brand?'<em>タビ</em>ソナ':''}</b>${S.pv?`<button class="lang" data-act="lang">${S.lang==='ja'?'한국어':'日本語'}</button>`:''}</div>`}
+function vLand(){const a=ORDER.slice(0,8),b=ORDER.slice(8);return `${bar(false)}<div class="land">
+ <div class="logo">
+  <span class="kicker">${T2('登録不要・約2分','가입 없이 · 약 2분')}</span>
+  <h1 class="display brand"><span class="b1"><em>タビ</em>ソナ</span><span class="b2row"><span class="b2">旅のペルソナ診断</span><span class="badge" aria-hidden="true"><b>16</b>TYPES</span></span></h1>
+  <p class="etym">${T2('<b>タビソナ</b>＝<b>旅（タビ）</b>＋<b>ペルソナ</b>。<span>旅先で顔を出す、もうひとりのあなたのこと。</span>','<b>타비소나</b> = <b>旅(타비, 여행)</b> + <b>페르소나</b>. <span>여행만 가면 나오는 또 다른 나를 말해요.</span>')}</p>
+  <p class="sub">${T2('16タイプでわかる、あなたの韓国旅','16가지 유형으로 알아보는 나의 한국 여행')}</p>
+ </div>
+ <p class="muted">${T2('20の質問に答えるだけ。16タイプから、あなたの韓国旅スタイルと、相性のいい旅仲間がわかります。','20개 질문에 답하면 16가지 유형 중 나의 한국 여행 스타일과 잘 맞는 여행 메이트를 알려 드려요.')}</p>
+ ${S.friend?`<p class="small" style="text-align:center;font-weight:700">${T2('友だちは','친구는')} <span class="fn" style="color:${TYPES[S.friend].color};display:inline-block">${S.friend}｜${nmH(S.friend)}</span>${T2('でした。あなたは？','였어요. 당신은?')}</p>`:''}
+ <button class="btn" data-act="start">${T2('診断をはじめる','진단 시작하기')}</button>
+ <div class="meta"><span><i></i>${T2('全20問','총 20문항')}</span><span><i></i>${T2('16タイプ','16가지 유형')}</span><span><i></i>${T2('友だちとの相性もわかる','친구와 궁합도 확인')}</span></div>
+ <div class="marq" aria-hidden="true"><div class="lane">${a.concat(a).map(k=>tc(k)).join('')}</div><div class="lane rev">${b.concat(b).map(k=>tc(k)).join('')}</div></div>
+ </div>`}
+function vProfile(){const ok=S.age&&S.gender;return `${bar()}<div class="card">
+ <h2 class="display">${T2('はじめに少しだけ','시작 전에 잠깐만')}</h2>
+ <p class="small muted">${T2('診断結果の傾向を知るために使います。名前やメールアドレスはいただきません。','결과 경향을 보는 데만 써요. 이름이나 이메일은 받지 않아요.')}</p>
+ <div class="grp"><b>${T2('年代','나이대')}</b><div class="opts3">${AGES.map(([v,l])=>`<button data-act="age" data-v="${v}" aria-pressed="${S.age===v}">${t(l)}</button>`).join('')}</div></div>
+ <div class="grp"><b>${T2('性別','성별')}</b><div class="opts3">${GENDERS.map(([v,l])=>`<button data-act="gender" data-v="${v}" aria-pressed="${S.gender===v}">${t(l)}</button>`).join('')}</div></div>
+ <button class="btn" data-act="toq" ${ok?'':'disabled'}>${T2('質問へ進む','질문으로')}</button>
+ </div>`}
+/* Questions: 4 pages × 5. Answering a card updates it in place and glides to the next unanswered card; the page button unlocks when all 5 are done. */
+const PER=5,PAGES=QS.length/PER;
+const PAGE_LBL=[{ja:'出発前〜到着',ko:'출발 전~도착'},{ja:'1〜2日目',ko:'1~2일차'},{ja:'2〜3日目',ko:'2~3일차'},{ja:'3日目〜帰国後',ko:'3일차~귀국 후'}];
+const pageIdx=()=>Array.from({length:PER},(_,j)=>S.qi*PER+j);
+const answered=()=>S.ans.filter(Boolean).length;
+function navLabel(){const left=pageIdx().filter(i=>!S.ans[i]).length;
+ if(left)return T2(`あと${left}問`,`${left}문항 남음`);
+ return S.qi<PAGES-1?T2('次へ','다음')+` <small>${S.qi+2} / ${PAGES}</small>`:T2('結果を見る','결과 보기');}
+function vQ(){const n=QS.length,done=answered();return `${bar()}
+ <div class="prog"><div class="row"><span>${T2('ページ','페이지')} ${S.qi+1} / ${PAGES}　<b>${t(PAGE_LBL[S.qi])}</b></span><span id="qcount">${done} / ${n}</span></div>
+  <div class="steps">${Array.from({length:PAGES},(_,p)=>`<i class="${p<S.qi?'full':p===S.qi?'now':''}"><b style="width:${p<S.qi?100:p===S.qi?pageIdx().filter(i=>S.ans[i]).length/PER*100:0}%"></b></i>`).join('')}</div></div>
+ <div class="qlist">${pageIdx().map(i=>{const q=QS[i],cur=S.ans[i];return `<section class="qc ${cur?'done':''}" id="qc${i}">
+  <div class="qh"><span class="qn">Q${i+1}</span><span class="qs">${t(q.scene)}</span></div>
+  <h2 class="qq">${t(q.q)}</h2>
+  <div class="choices">
+   <button class="choice ${cur==='a'?'picked':''}" data-act="ans" data-i="${i}" data-v="a" aria-pressed="${cur==='a'}"><span class="k">A</span><span>${t(q.a)}</span></button>
+   <button class="choice ${cur==='b'?'picked':''}" data-act="ans" data-i="${i}" data-v="b" aria-pressed="${cur==='b'}"><span class="k">B</span><span>${t(q.b)}</span></button>
+  </div></section>`}).join('')}</div>
+ <button class="btn" id="qnext" data-act="next" ${pageIdx().every(i=>S.ans[i])?'':'disabled'}>${navLabel()}</button>
+ <button class="back" data-act="prev">${S.qi===0?T2('← プロフィールに戻る','← 처음으로'):T2('← 前のページ','← 이전 페이지')}</button>`}
+function updateQ(i){const c=document.getElementById('qc'+i);if(c){c.classList.add('done');c.querySelectorAll('.choice').forEach(x=>{const on=x.dataset.v===S.ans[i];x.classList.toggle('picked',on);x.setAttribute('aria-pressed',on);});}
+ const qc=document.getElementById('qcount');if(qc)qc.textContent=`${answered()} / ${QS.length}`;
+ const now=document.querySelector('.steps .now b');if(now)now.style.width=pageIdx().filter(k=>S.ans[k]).length/PER*100+'%';
+ const nb=document.getElementById('qnext');if(nb){nb.disabled=!pageIdx().every(k=>S.ans[k]);nb.innerHTML=navLabel();phraseWrap(nb);}}
+function finish(){const sc=score();S.type=sc.key;S.cnt=sc.cnt;S.img=null;log('complete',{type:S.type,answers:S.ans.join('')});go('loading');setTimeout(()=>{history.replaceState(null,'','#r-'+S.type.toLowerCase());go('result');},1400);}
+function vLoading(){return `${bar()}<div class="loading">${stk(S.type||'TAFY')}<h2 class="display" style="font-size:22px">${T2('あなたの韓国旅を分析中…','한국 여행 스타일 분석 중…')}</h2></div>`}
+function hero(k,lbl){const T=TYPES[k];return `<div class="rcard" style="--tc:${T.color}">
+ <span class="lbl">${lbl}</span>
+ ${stk(k,'pop')}
+ <div class="idrow"><span class="cd">${k}</span><span class="fm">${t(famOf(k).name)}</span></div>
+ <h1 class="display">${nmH(k)}</h1>
+ <p class="catch">${t(T.catch)}</p>
+ <div class="codes">${k.split('').map((c,i)=>`<span><b>${c}</b> ${c===AXES[i].a?AXES[i].wa:AXES[i].wb}</span>`).join('')}</div></div>`}
+function axesHTML(k,cnt){return `<div class="axes">${AXES.map((A,i)=>{const pa=Math.round(cnt[i]/5*100),win=k[i]===A.a;
+ return `<div class="ax"><span class="${win?'':'off'}">${t(A.la)}${win?`<br><b class="pct">${pa}%</b>`:''}</span><div class="axb"><i style="${win?`left:0;width:${pa}%`:`right:0;width:${100-pa}%`}"></i></div><span class="${win?'off':''}">${t(A.lb)}${win?'':`<br><b class="pct">${100-pa}%</b>`}</span></div>`}).join('')}</div>`}
+function shareHTML(k){return `<div class="share"><h3 class="display">${T2('結果をシェアして、友だちとの相性をチェック','결과를 공유하고 친구와 궁합 확인')}</h3>
+  <p class="small muted">${T2('このリンクから友だちが診断すると、ふたりの相性がわかります。','이 링크로 친구가 진단하면 둘의 궁합이 나와요.')}</p>
+  <div class="sbtns">
+   <a class="sbtn x" href="${xURL(k)}" target="_blank" rel="noopener" data-act="sx">${IC.x}${T2('ポスト','X에 공유')}</a>
+   <a class="sbtn line" href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(shareURL(k))}" target="_blank" rel="noopener" data-act="sline">${IC.line}LINE</a>
+   <button class="sbtn copy" data-act="copy">${IC.link}${T2('リンクをコピー','링크 복사')}</button>
+   <button class="sbtn img" data-act="mkimg">${IC.img}${T2('画像を作る','이미지 만들기')}</button>
+  </div>
+  <div class="shareimg" id="shareimg" ${S.img?'':'hidden'}>${S.img?`<img src="${S.img}" alt="${k} ${nm(k)}"><p class="hint">${T2('画像を長押しで保存 → インスタのストーリーズに','이미지를 길게 눌러 저장 → 인스타 스토리에')}</p>`:''}</div>
+ </div>`}
+function vResult(){const k=S.type,T=TYPES[k],b=bestOf(k),r=rivalOf(k);
+ const fr=S.friend?compat(k,S.friend):null;
+ return `${bar()}
+ ${hero(k,T2('あなたのタビソナは','당신의 타비소나는'))}
+ <div style="--tc:${T.color};display:flex;flex-direction:column;gap:22px">
+ ${fr?`<div class="friend"><div class="head"><div class="pair">${dot(k)}${dot(S.friend)}</div><div><span class="small muted">${T2('友だち','친구')}（${S.friend}｜${nm(S.friend)}）${T2('との相性','와의 궁합')}</span><div class="pct">${fr.p}%</div><b class="small">${t(fr.title)}</b></div></div>${whyHTML(fr)}</div>`:''}
+ <div class="sec"><h3>${T2('あなたの旅を、詳しく分析','당신의 여행을 자세히 분석')}</h3>${analysisHTML(k,S.cnt,shareHTML(k))}</div>
+ <div class="sec"><h3>${T2('このタイプのあるある','이 유형의 공감 포인트')}</h3><ul class="aru">${t(T.traits).map(x=>`<li>${x}</li>`).join('')}</ul></div>
+ <div class="sec"><h3>${T2('あなたのバランス','나의 밸런스')}</h3>${axesHTML(k,S.cnt)}</div>
+ <div class="sec"><h3>${T2('旅の相性','여행 궁합')}</h3><div class="match">
+  <div class="mc">${tc(b,'view')}<div><small>${T2('最高の旅仲間','최고의 여행 메이트')}</small><div class="pc">${compat(k,b).p}%</div><p>${T2('行きたい場所も、お金の使い方もぴったり。ひとりが予定を立てて、もうひとりが楽しい寄り道を見つけるコンビです','행선지도 지갑도 같고, 계획·즉흥 역할이 딱 나뉘어요.')}</p></div></div>
+  <div class="mc">${tc(r,'view')}<div><small>${T2('意見が割れがち','의견이 갈리기 쉬움')}</small><div class="pc">${compat(k,r).p}%</div><p>${T2('行きたい場所も、歩くペースも、お金の使い方も正反対。しかも、お互いなかなか譲りません。','행선지·체력·지갑이 정반대인데, 둘 다 양보를 안 해요.')}</p></div></div></div></div>
+ <div class="sec"><h3>${T2('全16タイプを見る','16가지 유형 모두 보기')}</h3><div class="fams">${FAMS.map(f=>`<div class="fam" style="--c:${f.color}"><div class="famh"><b>${t(f.name)}</b><span>${f.code}</span><small>${t(f.line)}</small></div><div class="grid16">${ORDER.filter(x=>x.startsWith(f.code)).map(x=>tc(x,'view',x===k?'me':'')).join('')}</div></div>`).join('')}</div></div>
+ <button class="btn ghost" data-act="retry">${T2('もう一度診断する','다시 진단하기')}</button>
+ </div>
+ ${S.pv?internal():''}`}
+/* Ad slot (one banner, after analysis 03). Fill AD.img (1080×540 image path) and AD.href (link to the TabiNote pool) to go live. */
+const AD={img:'img/ad-tabinote-v2.webp',href:'https://tabinote-campaigns.vercel.app/f/N4GMEpLLMGT6nJ3yt3Ot',alt:'タビノート体験団に応募して無料で体験しよう'};
+function adHTML(){const inner=AD.img?`<img src="${AD.img}" alt="${AD.alt}" width="1080" height="540" loading="lazy">`:`<span class="adph"><b>${T2('バナー画像','배너 이미지 자리')}</b><span>1080 × 540 px（2:1）</span><small>${T2('タビノート','타비노트')}</small></span>`;
+ const tag=AD.href?`a href="${AD.href}" target="_blank" rel="noopener"`:'div';
+ return `<aside class="ad" aria-label="PR"><span class="adlbl">PR</span><${tag} class="adbox" data-act="ad">${inner}</${AD.href?'a':'div'}></aside>`;}
+const lvl=n=>n===5?'s':n===4?'c':'w';
+function analysisHTML(k,cnt,mid=''){const D=DEEP[k];
+ const st=AXES.map((A,i)=>{const win=k[i],n=win===A.a?cnt[i]:5-cnt[i];return {win,lose:win===A.a?A.b:A.a,lv:lvl(n)};});
+ const ax=i=>t(AXT[st[i].win][st[i].lv]);
+ const hid=st.filter(x=>x.lv==='w').map(x=>t(AXT[x.lose].hid));
+ const blk=(n,h,body)=>`<div class="blk"><h4><i>${n}</i>${h}</h4>${body}</div>`;
+ const ps=a=>a.map(x=>`<p>${x}</p>`).join('');
+ const pts=(a,cls='')=>`<ul class="pts ${cls}">${a.map((x,i)=>`<li data-n="${i+1}"><div><b>${t(x.t)}</b><span>${t(x.d)}</span></div></li>`).join('')}</ul>`;
+ return `<div class="ana">
+  <p class="hook">${t(D.hook)}</p>
+  ${mid}
+  ${blk('01',T2('旅の準備のしかた','여행을 준비하는 방식'),ps([ax(2),ax(0)]))}
+  ${blk('02',T2('旅先でのあなた','여행지에서의 당신'),ps([t(D.scene),ax(1)]))}
+  ${blk('03',T2('お金の使い方','돈 쓰는 방식'),ps([ax(3)]))}
+  ${adHTML()}
+  ${blk('04',T2('旅仲間から見たあなた','함께 여행하는 사람이 보기엔'),ps([t(D.mate)]))}
+  ${blk('05',T2('あなたの強み','당신의 강점'),pts(D.st))}
+  ${blk('06',T2('つまずきやすいポイント','걸려 넘어지기 쉬운 포인트'),pts(D.pf,'warn'))}
+  ${blk('07',T2('実は、こんな一面も','사실은 이런 면도'),ps([t(D.secret),...hid.slice(0,2)]))}
+ </div>`}
+function whyHTML(c){return `<div class="why">${c.good.length?`<div><b>${T2('合うところ','잘 맞는 점')}</b>${c.good.join('<br>')}</div>`:''}${c.bad.length?`<div><b>${T2('ぶつかるところ','부딪히는 점')}</b>${c.bad.join('<br>')}</div>`:''}</div>`}
+function vPeek(k){const T=TYPES[k],mine=S.browse&&S.type;
+ const c=mine&&S.type!==k?compat(S.type,k):null;
+ return `${bar()}<div class="peek" style="--tc:${T.color}">
+ ${hero(k,mine?T2('タイプ図鑑','유형 도감'):T2('友だちのタビソナは','친구의 타비소나는'))}
+ ${mine?`${c?`<div class="friend"><div class="head"><div class="pair">${dot(S.type)}${dot(k)}</div><div><span class="small muted">${T2('あなた','나')}（${S.type}）${T2('との相性','와의 궁합')}</span><div class="pct">${c.p}%</div><b class="small">${t(c.title)}</b></div></div>${whyHTML(c)}</div>`:''}
+  <p class="desc">${t(DEEP[k].hook)}</p>
+  <button class="btn" data-act="mine">${T2('← 自分の結果に戻る','← 내 결과로 돌아가기')}</button>`
+ :`<h2 class="display" style="font-size:22px">${T2('あなたは何タイプ？','당신은 어떤 유형?')}</h2>
+  <p class="small muted">${T2('診断すると、この友だちとの相性もわかります。','진단하면 이 친구와의 궁합도 알 수 있어요.')}</p>
+  <button class="btn" data-act="start">${T2('診断をはじめる（約2分）','진단 시작하기 (약 2분)')}</button>`}</div>`}
+function xURL(k){const txt=`私のタビソナは【${k}｜${TYPES[k].name.ja}】でした！\n${TYPES[k].catch.ja}\nあなたは何タイプ？`;
+ return 'https://twitter.com/intent/tweet?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent(shareURL(k))+'&hashtags='+encodeURIComponent(HASHTAG);}
+function internal(){return `<details class="internal"><summary>${T2('（社内確認用）収集されるデータ','(내부 검토용) 수집되는 데이터')}</summary>
+ <ul><li>${T2('年代・性別・20問の回答・結果タイプ','나이대·성별·20문항 답변·결과 유형')}</li><li>${T2('シェアボタン（X／LINE／コピー／画像）・タイプ図鑑のクリック','공유 버튼(X/LINE/복사/이미지)·유형 도감 클릭')}</li><li>${T2('友だちリンク経由の流入（#r-タイプ）','친구 링크 유입(#r-유형)')}</li><li>${T2('公開版ではGoogleスプレッドシートに送信します（プレビュー中は送信しません）。','배포판에서는 구글 시트로 전송해요(미리보기 중에는 전송하지 않아요).')}</li></ul>
+ <pre id="evlog">${JSON.stringify(S.events,null,1)}</pre></details>`}
+
+function render(){
+ const v=S.view;
+ app.innerHTML=v==='land'?vLand():v==='profile'?vProfile():v==='q'?vQ():v==='loading'?vLoading():v==='peek'?vPeek(S.peek):vResult();
+ app.insertAdjacentHTML('beforeend',`<p class="foot">${T2('回答内容（年代・性別を含む）は個人を特定しない形で集計し、診断の改善と統計に利用します（集計にはGoogleのサービスを使用）。','답변(나이대·성별 포함)은 개인을 알 수 없는 형태로 집계해 진단 개선과 통계에 활용합니다(집계에는 Google 서비스를 사용).')}</p><p class="foot">© 2026 G-FUTURES Co., Ltd. All rights reserved.</p>`);
+ if(S.pv)app.insertAdjacentHTML('afterbegin',pvBar());
+ document.documentElement.lang=S.lang;
+ phraseWrap(app);
+}
+function go(v){S.view=v;render();window.scrollTo({top:0});}
+function toast(m){const el=document.createElement('div');el.className='toast';el.textContent=m;document.body.appendChild(el);setTimeout(()=>el.remove(),1800);}
+
+/* ===== share image (canvas, 1080×1350, same cream card as the page) ===== */
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
+function wrapText(ctx,text,x,y,max,lh){let line='',yy=y;for(const ch of text){const test=line+ch;if(ctx.measureText(test).width>max&&line){ctx.fillText(line,x,yy);line=ch;yy+=lh;}else line=test;}ctx.fillText(line,x,yy);return yy;}
+async function makeImage(){const k=S.type,T=TYPES[k],W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ try{await document.fonts.ready;}catch(e){}
+ x.fillStyle=T.color;x.fillRect(0,0,W,H);
+ x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.ellipse(W/2,H+120,W*.8,520,0,0,Math.PI*2);x.fill();
+ const img=new Image();img.src=src(k);await new Promise(r=>{img.onload=r;img.onerror=r;});
+ const ih=600,iw=Math.min(820,Math.round(ih*((img.naturalWidth||1)/(img.naturalHeight||1))));
+ x.save();x.translate(W/2,160+ih/2);x.rotate(-.04);x.fillStyle='rgba(0,0,0,.18)';rr(x,-iw/2-10,-ih/2,iw+20,ih+30,40);x.fill();x.fillStyle='#FFFFFF';rr(x,-iw/2-16,-ih/2-16,iw+32,ih+32,40);x.fill();x.save();rr(x,-iw/2,-ih/2,iw,ih,28);x.clip();try{x.drawImage(img,-iw/2,-ih/2,iw,ih);}catch(e){}x.restore();x.restore();
+ x.textAlign='center';x.font='700 40px "Zen Kaku Gothic New", sans-serif';x.fillStyle='#FFFFFF';x.fillText('私のタビソナは',W/2,100);
+ x.font='44px "Dela Gothic One", sans-serif';const cw=x.measureText(k).width+60;x.fillStyle='#FFFFFF';rr(x,W/2-cw/2,830,cw,66,33);x.fill();x.fillStyle=T.color;x.fillText(k,W/2,880);
+ x.fillStyle='#FFFFFF';x.font='76px "Dela Gothic One", sans-serif';const ly=wrapText(x,T.name.ja,W/2,990,980,88);
+ x.font='500 38px "Zen Kaku Gothic New", sans-serif';wrapText(x,T.catch.ja,W/2,ly+78,900,52);
+ x.font='700 30px "Zen Kaku Gothic New", sans-serif';x.globalAlpha=.9;x.fillText(famOf(k).name.ja+'  ·  '+k.split('').map((ch,i)=>ch===AXES[i].a?AXES[i].wa:AXES[i].wb).join(' · '),W/2,1225);x.globalAlpha=1;
+ x.font='700 34px "Zen Kaku Gothic New", sans-serif';x.fillText('#'+HASHTAG,W/2,1295);
+ try{return c.toDataURL('image/png');}catch(e){return null;}}
+
+/* ===== events ===== */
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='lang'){S.lang=S.lang==='ja'?'ko':'ja';LANGPREF=S.lang;try{localStorage.setItem('kt-lang',S.lang)}catch(err){}render();}
+ else if(a==='start'){log('start',{via:S.friend?'friend':'direct'});go('profile');}
+ else if(a==='age'){S.age=b.dataset.v;render();}
+ else if(a==='gender'){S.gender=b.dataset.v;render();}
+ else if(a==='toq'){log('profile',{age:S.age,gender:S.gender});S.qi=0;S.ans=[];go('q');}
+ else if(a==='ans'){const i=+b.dataset.i,first=!S.ans[i];S.ans[i]=b.dataset.v;updateQ(i);
+  if(first){const nx=pageIdx().find(k=>!S.ans[k]);const el=nx!==undefined?document.getElementById('qc'+nx):document.getElementById('qnext');
+   if(el)setTimeout(()=>el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'}),160);}}
+ else if(a==='next'){if(!pageIdx().every(k=>S.ans[k]))return;log('page_done',{page:S.qi+1});if(S.qi<PAGES-1){S.qi++;go('q');}else finish();}
+ else if(a==='prev'){if(S.qi===0)go('profile');else{S.qi--;go('q');}}
+ else if(a==='retry'){log('retry');S.ans=[];S.qi=0;S.img=null;go('profile');}
+ else if(a==='view'){S.peek=b.dataset.k;S.browse=true;log('browse',{type:S.peek});go('peek');}
+ else if(a==='mine'){S.browse=false;go('result');}
+ else if(a==='pvhome'){S.pv=null;S.lang='ja';S.view='land';S.friend=null;try{history.replaceState(null,'',location.href.split('#')[0]);}catch(e){}go('land');}
+ else if(a==='ad'){log('ad_click',{type:S.type,slot:'after-03'});}
+ else if(a==='sx'){log('share',{ch:'x'});}
+ else if(a==='sline'){log('share',{ch:'line'});}
+ else if(a==='copy'){log('share',{ch:'copy'});const u=shareURL(S.type);try{await navigator.clipboard.writeText(u);toast(T2('リンクをコピーしました','링크를 복사했어요'));}catch(err){toast(u);}}
+ else if(a==='mkimg'){log('share',{ch:'image'});b.disabled=true;const d=await makeImage();S.img=d;render();if(!d)toast(T2('画像を作れませんでした','이미지를 만들지 못했어요'));}
+});
+
+/* ===== boot: friend link #r-<code> ===== */
+/* Preview mode for the team: open the page with #preview (or #preview-lafy, #preview-lafy-3) to jump straight to a result.
+   Strength = how many of each axis's 5 answers went to the winning letter (5 strong / 4 clear / 3 slight). Nothing is logged. */
+const pvParse=()=>{const m=location.hash.replace('#','').match(/^preview(?:-([a-z]{4}))?(?:-([345]))?$/i);if(!m)return null;
+ const k=(m[1]||'TAPY').toUpperCase();return TYPES[k]?{k,n:+(m[2]||4)}:null;};
+function pvApply(p){S.pv=p;S.lang=LANGPREF;S.type=p.k;S.cnt=AXES.map((A,i)=>p.k[i]===A.a?p.n:5-p.n);S.friend=null;S.browse=false;S.img=null;S.view='result';
+ try{history.replaceState(null,'',location.href.split('#')[0]+`#preview-${p.k.toLowerCase()}-${p.n}`);}catch(e){}render();window.scrollTo({top:0});}
+function pvBar(){const p=S.pv;return `<div class="pvbar" role="region" aria-label="プレビュー">
+ <b>${T2('プレビュー','미리보기')}</b>
+ <select id="pv-type" aria-label="type">${ORDER.map(k=>`<option value="${k}" ${k===p.k?'selected':''}>${k}｜${nm(k)}</option>`).join('')}</select>
+ <select id="pv-n" aria-label="strength">${[[5,T2('強い 5:0','강함 5:0')],[4,T2('はっきり 4:1','뚜렷 4:1')],[3,T2('わずか 3:2','근소 3:2')]].map(([v,l])=>`<option value="${v}" ${v===p.n?'selected':''}>${l}</option>`).join('')}</select>
+ <button data-act="pvhome">${T2('最初から','처음부터')}</button></div>`;}
+document.addEventListener('change',e=>{if(e.target.id==='pv-type'||e.target.id==='pv-n'){pvApply({k:document.getElementById('pv-type').value,n:+document.getElementById('pv-n').value});}});
+const fromHash=()=>{const m=location.hash.replace('#','').match(/^r-([a-z]{4})$/i);const k=m&&m[1].toUpperCase();return k&&TYPES[k]?k:null;};
+(function(){const pv=pvParse();if(pv){pvApply(pv);return;}const k=fromHash();if(k){S.friend=k;S.peek=k;log('friend_arrival',{friend:k});S.view='peek';}render();})();
+window.addEventListener('hashchange',()=>{const pv=pvParse();if(pv&&(!S.pv||pv.k!==S.pv.k||pv.n!==S.pv.n)){pvApply(pv);return;}const k=fromHash();if(k&&S.view!=='result'&&S.view!=='loading'&&!S.browse){S.friend=k;S.peek=k;go('peek');}});
+</script>
+
+</body>
+</html>
